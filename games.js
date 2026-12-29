@@ -16,5 +16,10 @@ const GAMES=[
  text:'Any right answer scores, but rare ones take you deepest. Practice without end, see the answers you missed, and study the best ones until they stick.',
  facts:['Over 800 prompts','6,500 answers','Study mode'],key:'dig-deeper-v1',
  files:['games/dig/index.html','games/dig/bank.js','games/dig/core.js','games/dig/import.js','games/dig/app.js'],fonts:['https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&display=swap'],
- progress:s=>s.n?`${s.n} prompt${s.n===1?'':'s'} answered`:''}
+ progress:s=>s.n?`${s.n} prompt${s.n===1?'':'s'} answered`:''},
+{id:'tall-grass',name:'Tall grass trivia',src:'games/pokemon/index.html',cover:'covers/grass.jpg',alt:'A wooden signpost with question marks standing in tall green grass',
+ text:'A fan-made Pokémon quiz that never runs out. Work out who’s hiding from clues, then test yourself on evolutions, regions and types.',
+ facts:['All 1,025 Pokémon','Choose your regions','Keeps your streak'],key:'tall-grass-v1',
+ files:['games/pokemon/index.html','games/pokemon/dex.js','games/pokemon/facts.js','games/pokemon/quiz.js','games/pokemon/app.js'],fonts:['https://fonts.googleapis.com/css2?family=Titan+One&family=Figtree:wght@500;600;700;800&display=swap'],
+ progress:s=>{const n=Object.keys(s.found||{}).length;return s.n?`${s.n} answered, ${n} Pokémon found`:''}}
 ];

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tall grass trivia</title>
+<meta name="description" content="A fan-made Pokémon quiz that never runs out. Work out who’s hiding from clues, then test yourself on evolutions, regions and types.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Figtree:wght@500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--grass:#2c8a4b;--deep:#17512e;--ink:#12281c;--card:#fdfff4;--sun:#ffd23c;--soft:#4b6354;--ok:#1d7a3f;--no:#b3301f}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--grass);color:var(--ink);font:600 17px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Titan One","Arial Black",sans-serif;font-weight:400;line-height:1.12;margin:0}
+button{font:700 17px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);background:#fff;border:2px solid #12281c30;border-radius:14px;min-height:48px;padding:10px 14px;cursor:pointer;touch-action:manipulation}
+button.main{background:var(--sun);border-color:#b98d00}button.quiet{background:none;border:0;text-decoration:underline}button:disabled{cursor:default}
+:focus-visible{outline:3px solid #1b4fd0;outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{min-height:100%;max-width:640px;margin:auto;display:flex;flex-direction:column}
+#hd{background:var(--deep);color:#fff;padding:8px 12px;display:flex;align-items:center;gap:8px}#hd h1{font-size:21px;flex:1}#hd button{background:#ffffff1f;color:#fff;border:0;min-height:44px;font-size:16px;padding:8px 12px}
+#tabs{display:flex;background:var(--deep);padding:0 6px;gap:3px;overflow-x:auto;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:1 0 auto;border:0;border-radius:12px 12px 0 0;background:#ffffff1a;color:#fff;min-height:46px;padding:8px 7px;font-size:15px;white-space:nowrap}#tabs button[aria-selected=true]{background:#bfe8f5;color:var(--ink)}
+#sc{display:block;width:100%;height:auto;flex:none;background:#bfe8f5}
+.blade{transform-box:fill-box;transform-origin:50% 100%}.shake .blade{animation:sh .5s ease-in-out}.shake .b2{animation-delay:.07s}@keyframes sh{20%{transform:skewX(9deg)}50%{transform:skewX(-9deg)}80%{transform:skewX(4deg)}}
+.up #sign{animation:up .4s cubic-bezier(.3,1.5,.5,1)}@keyframes up{from{transform:translateY(46px)}}
+#main{padding:12px 12px 24px;flex:1}.badge #main{padding-bottom:76px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}.card h2{font-size:25px}.card p{margin:8px 0}
+.sub{color:var(--soft);font-size:16px}.big{font:400 23px/1.25 "Titan One",sans-serif;margin:10px 0!important}
+.tag{display:inline-block;background:#fff0b0;border-radius:8px;padding:3px 9px;font-size:15px;font-weight:700;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.opts.one{grid-template-columns:1fr}.opts button{min-height:58px;overflow-wrap:anywhere}.opts small{display:block;font-weight:600;font-size:14px;opacity:.9;margin-top:2px}
+.opts .t{color:#fff;border-color:#0003}.opts .good{background:var(--ok);color:#fff;border-color:var(--ok)}.opts .bad{background:var(--no);color:#fff;border-color:var(--no);text-decoration:line-through}.opts .bad small{text-decoration:none}.opts .dim{opacity:.55}.opts button.good::before{content:"✓ "}
+.clues{margin:12px 0 0;padding:0;list-style:none;counter-reset:c}.clues li{counter-increment:c;display:flex;gap:10px;padding:8px 0;border-top:2px dotted #12281c30;font-size:18px;line-height:1.3}.clues li::before{content:counter(c);font:400 18px/1.3 "Titan One",sans-serif;color:var(--grass);min-width:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.row button{flex:1 1 130px}
+.fb{border-left:0;margin-top:14px}.fb b{font:400 22px/1.2 "Titan One",sans-serif;display:block}.fb.y b{color:var(--ok)}.fb.n b{color:var(--no)}
+input[type=text]{width:100%;font:700 19px Figtree,sans-serif;border:3px solid var(--ink);border-radius:12px;padding:10px 14px;min-height:52px;background:#fff;color:var(--ink);margin-top:12px}
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:44px}.sug button{min-height:44px;padding:8px 12px;font-size:16px}
+.msg{min-height:24px;font-weight:700;color:var(--no);margin:6px 0 0!important}
+.pills{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0 14px}.pills button{min-height:48px;padding:8px 6px;font-size:16px}.pills.two{grid-template-columns:1fr 1fr}.pills [aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.st{display:flex;gap:16px;color:#fff;font-weight:700;padding:0 4px 10px;font-size:16px}.st span:last-child{margin-left:auto}
+.bar{height:12px;border-radius:6px;background:#12281c22;overflow:hidden}.bar i{display:block;height:100%;background:var(--grass)}
+.nm{color:var(--soft);font-size:16px}summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:700}
+</style>
+<div id="app">
+<header id="hd"><h1>Tall grass trivia</h1><button id="fo">Found</button><button id="op">Options</button></header>
+<div id="tabs" role="tablist" aria-label="Topics"></div>
+<svg id="sc" viewBox="0 0 640 170" aria-hidden="true"></svg>
+<main id="main"></main>
+</div>
+<script>if(/\.netlify\.app$/.test(location.hostname))document.body.classList.add('badge')</script>
+<script src="dex.js"></script><script src="facts.js"></script><script src="quiz.js"></script><script src="app.js"></script>
+</body>
+</html>
