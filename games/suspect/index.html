@@ -50,6 +50,7 @@ button.main{background:var(--red);color:#fff;border-color:var(--red)}button:disa
 .n.miss{outline:4px solid var(--red)}.n.over{outline:4px solid #0a6fb5}.hide .n.x:not(.over){display:none}.aim .n:not(.x){box-shadow:0 0 0 2px var(--red)}
 #say{margin:0;padding:6px 14px;min-height:36px;text-align:center;font-weight:700;background:var(--wall)}
 #ft{display:flex;gap:6px;padding:4px 12px 12px;background:var(--wall)}#ft button{flex:1;padding:8px 4px;font-size:16px}#ft .main{flex:1.6}
+.badge #ft{padding-bottom:62px}.badge #menu{padding-bottom:80px}
 dialog{width:min(480px,calc(100% - 24px));max-height:92%;overflow:auto;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);padding:20px}dialog::backdrop{background:#10222b99}
 dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:8px 0}dialog ol{padding-left:24px;margin:10px 0}dialog li{margin:6px 0}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.row button{flex:1 1 130px}
 .stamp{display:inline-block;font:400 30px/1 "Alfa Slab One",Rockwell,serif;color:var(--red);border:5px solid;border-radius:8px;padding:8px 14px;transform:rotate(-5deg);margin:6px 0 12px}.stars{font-size:30px;letter-spacing:4px;color:#d79a00}
@@ -62,6 +63,7 @@ dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:8px 0}dialog ol{paddi
 <div id="ft"><button id="undo">Undo</button><button id="view">View</button><button id="check">Check</button><button id="arrest" class="main">Arrest</button></div>
 </main>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><div id="db"></div></dialog>
+<script>/* leave room for the badge that Netlify puts in the bottom corner */if(/\.netlify\.app$/.test(location.hostname))document.body.classList.add("badge")</script>
 <script src="cases.js"></script><script src="app.js"></script>
 </body>
 </html>
