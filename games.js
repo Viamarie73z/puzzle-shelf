@@ -15,6 +15,6 @@ const GAMES=[
 {id:'dig-deeper',name:'Dig deeper',src:'games/dig/index.html',cover:'covers/dig.jpg',alt:'A smiling yellow drill tunneling down past copper, silver and gold',
  text:'Any right answer scores, but rare ones take you deepest. Practice without end, see the answers you missed, and study the best ones until they stick.',
  facts:['Over 800 prompts','6,500 answers','Study mode'],key:'dig-deeper-v1',
- files:['games/dig/index.html','games/dig/bank.js','games/dig/core.js','games/dig/app.js'],fonts:['https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&display=swap'],
+ files:['games/dig/index.html','games/dig/bank.js','games/dig/core.js','games/dig/import.js','games/dig/app.js'],fonts:['https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&display=swap'],
  progress:s=>s.n?`${s.n} prompt${s.n===1?'':'s'} answered`:''}
 ];
