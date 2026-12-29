@@ -28,7 +28,7 @@ button.main{background:var(--red);color:#fff;border-color:var(--red)}button:disa
 .err{color:#a01522;font-weight:700;min-height:24px;margin:6px 0 0}
 </style>
 <main id="menu">
-<h1>The last suspect</h1><p>Read the clue. Cross out every name it rules out. Arrest the one left standing.</p>
+<h1>The last suspect</h1><p>Cross out every name a clue rules out and the next clue opens. Arrest the last one left.</p>
 <svg id="pic" viewBox="0 0 600 230" role="img" aria-label="Five shadowy figures in a police line-up"></svg>
 <div id="cont"></div><div class="lv" id="lv"></div>
 <div class="code"><label for="ci">Play a friend’s case<input id="ci" placeholder="D-04821" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button id="cg">Open case</button></div><p class="err" id="ce" aria-live="polite"></p>
@@ -47,7 +47,7 @@ button.main{background:var(--red);color:#fff;border-color:var(--red)}button:disa
 .n{display:block;text-align:left;border:0;border-radius:6px;padding:5px 8px 6px;min-height:48px;background:var(--card);box-shadow:0 2px 0 #10222b40;font-weight:500;font-size:16px;line-height:1.12;overflow-wrap:anywhere;transition:transform .15s,background .15s}
 .n b{display:block;font-weight:700;font-size:18px}
 .n.x{background:#8fb0ac;color:#10222bb8;box-shadow:none;text-decoration:line-through;transform:scale(.95)}
-.n.miss{outline:4px solid var(--red)}.n.over{outline:4px solid #0a6fb5}.hide .n.x:not(.over){display:none}.aim .n:not(.x){box-shadow:0 0 0 2px var(--red)}
+.n.miss{outline:4px solid var(--red)}.n.over{outline:4px solid #0a6fb5}.ghost{opacity:.42;background:#0000;box-shadow:inset 0 0 0 2px #10222b66}.past .n{cursor:default}.leave .n.x{transform:translateY(46px) rotate(7deg) scale(.7);opacity:0;transition:transform .36s ease-in,opacity .36s}.aim .n:not(.x){box-shadow:0 0 0 2px var(--red)}
 #say{margin:0;padding:6px 14px;min-height:36px;text-align:center;font-weight:700;background:var(--wall)}
 #ft{display:flex;gap:6px;padding:4px 12px 12px;background:var(--wall)}#ft button{flex:1;padding:8px 4px;font-size:16px}#ft .main{flex:1.6}
 .badge #ft{padding-bottom:62px}.badge #menu{padding-bottom:80px}
@@ -60,7 +60,7 @@ dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:8px 0}dialog ol{paddi
 <section id="clue" aria-live="polite"></section>
 <div id="board" role="group" aria-label="Suspects"></div>
 <p id="say" aria-live="polite"></p>
-<div id="ft"><button id="undo">Undo</button><button id="view">View</button><button id="check">Check</button><button id="arrest" class="main">Arrest</button></div>
+<div id="ft"><button id="undo">Undo</button><button id="view">View</button><button id="arrest">Arrest</button><button id="next" class="main">Next clue</button></div>
 </main>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><div id="db"></div></dialog>
 <script>/* leave room for the badge that Netlify puts in the bottom corner */if(/\.netlify\.app$/.test(location.hostname))document.body.classList.add("badge")</script>
