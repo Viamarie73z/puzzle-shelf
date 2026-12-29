@@ -33,7 +33,6 @@ button.main{background:var(--sun);border-color:#b98d00}button.quiet{background:n
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.opts.one{grid-template-columns:1fr}.opts button{min-height:58px;overflow-wrap:anywhere}.opts small{display:block;font-weight:600;font-size:14px;opacity:.9;margin-top:2px}
 .opts .t{color:#fff;border-color:#0003}.opts .good{background:var(--ok);color:#fff;border-color:var(--ok)}.opts .bad{background:var(--no);color:#fff;border-color:var(--no);text-decoration:line-through}.opts .bad small{text-decoration:none}.opts .dim{opacity:.55}.opts button.good::before{content:"✓ "}
 .clues{margin:12px 0 0;padding:0;list-style:none;counter-reset:c}.clues li{counter-increment:c;display:flex;gap:10px;padding:8px 0;border-top:2px dotted #12281c30;font-size:18px;line-height:1.3}.clues li::before{content:counter(c);font:400 18px/1.3 "Titan One",sans-serif;color:var(--grass);min-width:16px}
-.clues li{align-items:center}.clues li>span:first-of-type{flex:1}.sw{width:34px;height:34px;border-radius:50%;border:2px solid #12281c55;flex:none}.tys{display:flex;flex-direction:column;gap:3px;flex:none}.tys b{color:#fff;border-radius:7px;padding:3px 9px;font-size:14px;text-align:center}.ht{width:62px;height:53px;flex:none}.see{display:block;padding:10px 0;min-height:44px;font-weight:700;color:#1b4fae}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.row button{flex:1 1 130px}
 .fb{border-left:0;margin-top:14px}.fb b{font:400 22px/1.2 "Titan One",sans-serif;display:block}.fb.y b{color:var(--ok)}.fb.n b{color:var(--no)}
 input[type=text]{width:100%;font:700 19px Figtree,sans-serif;border:3px solid var(--ink);border-radius:12px;padding:10px 14px;min-height:52px;background:#fff;color:var(--ink);margin-top:12px}
@@ -42,7 +41,7 @@ input[type=text]{width:100%;font:700 19px Figtree,sans-serif;border:3px solid va
 .pills{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0 14px}.pills button{min-height:48px;padding:8px 6px;font-size:16px}.pills.two{grid-template-columns:1fr 1fr}.pills [aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .st{display:flex;gap:16px;color:#fff;font-weight:700;padding:0 4px 10px;font-size:16px}.st span:last-child{margin-left:auto}
 .bar{height:12px;border-radius:6px;background:#12281c22;overflow:hidden}.bar i{display:block;height:100%;background:var(--grass)}
-.nm{color:var(--soft);font-size:16px}.nm a{display:inline-block;padding:9px 12px 9px 0;color:#1b4fae;font-weight:700}summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:700}
+.nm{color:var(--soft);font-size:16px}summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:700}
 </style>
 <div id="app">
 <header id="hd"><h1>Tall grass trivia</h1><button id="fo">Found</button><button id="op">Options</button></header>

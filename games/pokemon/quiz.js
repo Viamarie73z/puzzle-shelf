@@ -1,6 +1,6 @@
 /* Question makers. ask(kind, id) builds a question; a question is {q, sub, o options, a right answers, why, name: the answer is a Pokémon}. */
 const rnd=a=>a[Math.floor(Math.random()*a.length)],mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const M=DEX.map((r,i)=>({i:i+1,n:r[0],t:r[2]?[r[1],r[2]]:[r[1]],g:r[3],from:r[4],col:r[5],cat:r[6],h:r[7],w:r[8],leg:r[9]&1,myth:r[9]&2,baby:r[9]&4,kids:[]}));
+const M=DEX.map((r,i)=>({i:i+1,n:r[0],t:r[2]?[r[1],r[2]]:[r[1]],g:r[3],from:r[4],cat:r[6],leg:r[9]&1,myth:r[9]&2,baby:r[9]&4,kids:[]}));
 const mon=i=>M[i-1];M.forEach(m=>{if(m.from)mon(m.from).kids.push(m.i)});
 M.forEach(m=>{let r=m,d=0;while(r.from){r=mon(r.from);d++}m.root=r.i;m.d=d;m.reg=regOf(m.i)});
 const leaves=m=>m.kids.length?m.kids.flatMap(k=>leaves(mon(k))):[m.d+1];M.forEach(m=>{const l=leaves(mon(m.root));m.len=new Set(l).size===1?l[0]:0});
@@ -46,21 +46,20 @@ types:{
  beats:m=>{const a=m.t[0],good=x=>hit(a,x)>1&&x.i!==292,p=POOL.filter(good);if(!p.length)return;const r=rnd(p);return Q(`Which of these is weak to ${TYPES[a]} moves?`,[r.i],wrong(3,x=>hit(a,x)<=1),`${r.n} is ${tn(r.t)}.`,{name:1,pick:1,sub:'Going by type, not abilities',tell:x=>tn(x.t)})},
  chart:m=>{const d=m.t[0],mode=rnd(['w','r']),v=mode==='w'?200:50,ok=T18.filter(a=>mode==='w'?EFF[a][d]===v:EFF[a][d]<=v),no=T18.filter(a=>!ok.includes(a));if(!ok.length)return;const a=rnd(ok);return Q(mode==='w'?`What beats ${TYPES[d]} types?`:`Which attack is weak against ${TYPES[d]} types?`,[TYPES[a],...ok.filter(x=>x!==a).map(x=>TYPES[x])],mix(no).slice(0,3).map(x=>TYPES[x]),mode==='w'?`${TYPES[d]} is weak to ${list(ok.map(x=>TYPES[x]))}.`:`${TYPES[d]} types shrug off ${list(ok.map(x=>TYPES[x]))} moves.`,{typed:1})}}};
 /* who's that: clues that each narrow it down. k is the clue's value, so two Pokémon with the same k can't be told apart by it */
-const ft=h=>{const i=Math.round(h*3.93701);return i<12?`${i} in`:`${Math.floor(i/12)} ft${i%12?` ${i%12} in`:''}`},lb=w=>{const p=w*.220462;return p<10?`${p.toFixed(1)} lb`:`${Math.round(p).toLocaleString()} lb`};
 const CLUE={
- col:m=>({k:m.col,s:`It’s mostly ${m.col}.`,art:['c',m.col]}),
- tall:m=>{const f=m.h*.328;return f<2?{k:0,s:'It’s less than 2 feet tall.',art:['h',0]}:f<4?{k:1,s:'It’s between 2 and 4 feet tall.',art:['h',1]}:f<7?{k:2,s:'It’s between 4 and 7 feet tall.',art:['h',2]}:{k:3,s:'It’s more than 7 feet tall.',art:['h',3]}},
- heavy:m=>{const p=m.w*.2205;return p<20?{k:0,s:'It weighs less than 20 pounds.'}:p<100?{k:1,s:'It weighs between 20 and 100 pounds.'}:p<250?{k:2,s:'It weighs between 100 and 250 pounds.'}:{k:3,s:'It weighs more than 250 pounds.'}},
+ weak:m=>{const w=T18.filter(a=>hit(a,m)>1).map(x=>TYPES[x]);return m.i===292||!w.length?{k:'',s:''}:{k:w.join(),s:`It’s weak to ${list(w)}.`}},
+ none:m=>{const w=T18.filter(a=>!hit(a,m)).map(x=>TYPES[x]);return{k:w.join(),s:w.length?`${list(w)} moves can’t hurt it.`:''}},
+ fam:m=>m.from?{k:'f'+m.from,s:`It evolves from ${mon(m.from).n}.`}:m.kids.length?{k:'k'+m.kids.join(),s:m.kids.length>1?`It can evolve into ${mon(m.kids[0]).n}, among others.`:`It evolves into ${mon(m.kids[0]).n}.`}:{k:'',s:''},
  stage:m=>m.leg?{k:'l',s:'It’s legendary.'}:m.myth?{k:'m',s:'It’s mythical.'}:m.kids.length?m.from?{k:'mid',s:'It evolved once, and it can evolve again.'}:{k:'a',s:'It hasn’t evolved yet, but it can.'}:m.from?{k:'z'+m.d,s:m.d===2?'It’s the last of three stages.':'It’s fully evolved, from one earlier stage.'}:{k:'n',s:'It never evolves.'},
  gen:m=>({k:m.g,s:m.reg<0?`It arrived in generation ${m.g}.`:`It first appeared in ${REG[m.reg].n}.`}),
- type:m=>({k:[...m.t].sort().join(),art:['t',m.t],s:m.t.length>1?`It’s ${tn(m.t)} type.`:`It’s ${TYPES[m.t[0]]} type, and only that.`}),
+ type:m=>({k:[...m.t].sort().join(),s:m.t.length>1?`It’s ${tn(m.t)} type.`:`It’s ${TYPES[m.t[0]]} type, and only that.`}),
  cat:m=>({k:m.cat,s:`It’s known as the ${m.cat} Pokémon.`})};
 /* picking from six: order the clues so the list shrinks a little each time and only the last one settles it */
-const whoPick=m=>{for(let tries=0;tries<40;tries++){const o=[m.i,...wrong(5,x=>x!==m&&x.root!==m.root,x=>share(x,m)||x.col===m.col)],K=Object.keys(CLUE),cl=[];let left=o,use=K.filter(k=>CLUE[k](m).s);
- while(left.length>1){let b=null,bl=null,bs=-1;for(const k of mix(use)){const v=CLUE[k](m).k,l=left.filter(i=>CLUE[k](mon(i)).k===v);if(l.length<left.length&&l.length>bs&&!(k==='cat'&&left.length>2)){bs=l.length;b=k;bl=l}}if(!b)break;use=use.filter(k=>k!==b);cl.push(CLUE[b](m));left=bl}
+const whoPick=m=>{for(let tries=0;tries<40;tries++){const o=[m.i,...wrong(5,x=>x!==m&&x.root!==m.root,x=>share(x,m)||x.g===m.g)],K=Object.keys(CLUE),cl=[];let left=o,use=K.filter(k=>CLUE[k](m).s);
+ while(left.length>1){let b=null,bl=null,bs=-1;for(const k of mix(use)){const v=CLUE[k](m).k,l=left.filter(i=>CLUE[k](mon(i)).k===v);if(l.length<left.length&&l.length>bs&&!(/cat|fam/.test(k)&&left.length>2)){bs=l.length;b=k;bl=l}}if(!b)break;use=use.filter(k=>k!==b);cl.push(CLUE[b](m));left=bl}
  if(left.length===1&&cl.length>=3)return{o:mix(o),cl}}return null};
-const whoType=m=>{const a=mix(['col','tall','heavy']).slice(0,1),c=[...a,'type',...mix(['gen','stage']),'cat'].map(k=>CLUE[k](m));const w=m.n.replace(/[^\p{L}]/gu,'');c.push({s:`Its name starts with ${m.n[0]} and has ${w.length} letters.`});return{cl:c,o:null}};
-const make=(kind,id,typing)=>{const m=mon(id);if(kind==='who'){const w=(typing?null:whoPick(m))||whoType(m);return{who:1,q:'Who’s that Pokémon?',...w,a:[id],name:1,why:`${m.n}, the ${m.cat} Pokémon, is ${tn(m.t)} type${m.reg<0?'':` and first appeared in ${REG[m.reg].n}`}. It’s ${ft(m.h)} tall and weighs ${lb(m.w)}.`}}
+const whoType=m=>{const c=[...mix(['stage','gen','weak']),'type','cat'].map(k=>CLUE[k](m)).filter(x=>x.s);const w=m.n.replace(/[^\p{L}]/gu,'');c.push({s:`Its name starts with ${m.n[0]} and has ${w.length} letters.`});if(CLUE.fam(m).s)c.push(CLUE.fam(m));return{cl:c,o:null}};
+const make=(kind,id,typing)=>{const m=mon(id);if(kind==='who'){const w=(typing?null:whoPick(m))||whoType(m);return{who:1,q:'Who’s that Pokémon?',...w,a:[id],name:1,why:`${m.n}, the ${m.cat} Pokémon, is ${tn(m.t)} type${m.reg<0?'':` and first appeared in ${REG[m.reg].n}`}.${m.len>1?` The line goes ${line(m)}.`:''}`}}
  const[t,k]=kind.split('.'),q=KINDS[t][k](m);if(!q||q.o.length<3||new Set(q.o).size<q.o.length)return null;if(typing&&q.name&&!q.pick&&t==='evolutions'&&k!=='lone')q.o=null;return q};
 const nrm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/♀/g,' f').replace(/♂/g,' m').replace(/[^a-z0-9]/g,'');
 const dist=(a,b,x)=>{if(Math.abs(a.length-b.length)>x)return 9;let q=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const r=[i];for(let j=1;j<=b.length;j++)r[j]=Math.min(q[j]+1,r[j-1]+1,q[j-1]+(a[i-1]!==b[j-1]));q=r}return q[b.length]};
