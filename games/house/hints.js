@@ -55,7 +55,7 @@ const attack=(q,N)=>{const o=[];for(let x=0;x<q.length;x++)for(let y=x+1;y<q.len
 const qSolve=(N,q)=>{const need=Array(N).fill(-1);for(const x of q)need[x/N|0]=x%N;const go=p=>{const r=p.length;if(r===N)return p;for(let c=0;c<N;c++)if((need[r]<0||need[r]===c)&&p.every((x,k)=>x!==c&&Math.abs(x-c)!==r-k)){const z=go([...p,c]);if(z)return z}return null};return go([])};
 const slideNext=a=>{const h=s=>s.reduce((t,v,i)=>v===8?t:t+Math.abs(v%3-i%3)+Math.abs((v/3|0)-(i/3|0)),0);let s=[...a],path=[];const go=(g,lim,b,last)=>{const f=g+h(s);if(f>lim)return f;if(f===g)return-1;let m=1e9;for(const[dx,dy]of DIR){const x=b%3+dx,y=(b/3|0)+dy,n=y*3+x;if(x<0||y<0||x>2||y>2||n===last)continue;[s[b],s[n]]=[s[n],s[b]];path.push(n);const t=go(g+1,lim,n,b);if(t===-1)return-1;path.pop();[s[b],s[n]]=[s[n],s[b]];m=Math.min(m,t)}return m};
  let lim=h(s);for(let k=0;k<40;k++){const t=go(0,lim,s.indexOf(8),-1);if(t===-1)return path;lim=t}return path};
-function nextMove(i){const l=L.locks[i],a=init(i);
+function nextMove(i){const l=L.locks[i],a=init(i);if(TOYS[l.t])return{c:[],t:TOYS[l.t].next(l,a)};
  if(l.t==='pipes'){const w=flood(a),bad=[...Array(16).keys()].filter(x=>a[x]!==l.ans[x]);if(!bad.length)return null;const near=bad.find(x=>w.has(x))??bad[0],e=[0,1,2,3].filter(d=>l.ans[near]>>d&1).map(d=>DNAME[d]);return{c:[near],t:`Turn the piece in ${at3(near>>2,near&3)} until it opens ${list(e)}. ${bad.length===1?'That is the last one.':`${bad.length} pieces still need turning.`}`}}
  if(l.t==='lights'){for(let m=0,best=null;m<512;m++){const b=[...a];for(let k=0;k<9;k++)if(m>>k&1)press(b,k);if(b.every(x=>x)){const o=[...Array(9).keys()].filter(k=>m>>k&1);return{c:[o[0]],t:`Press the lamp in ${at3(o[0]/3|0,o[0]%3)}. ${o.length===1?'That finishes it.':`From here it takes ${o.length} presses in all, in any order.`}`}}}}
  if(l.t==='slider'){const p=slideNext(a);return{c:[p[0]],t:`Slide piece ${a[p[0]]+1} into the gap. ${p.length} move${p.length>1?'s':''} to go from here.`}}
@@ -73,5 +73,5 @@ function nextMove(i){const l=L.locks[i],a=init(i);
  return null}
 /* the hint panel, shown under a lock and in the Hints list */
 function hintBox(i){const c=L.clues[i],n=S.hints[i]||0,tip=S.tip?.[i];
- if(c.self)return(n?`<p>${TIP[L.locks[i].t]}</p>`:'')+(tip?`<p class="next">${tip.t}</p>`:'')+`<div class="row">${btn('q'+i,!n?'Give me a tip':'Show my next move')}${n>1?btn('z'+i,'Solve it for me'):''}</div>`;
+ if(c.self)return(n?`<p>${TOYS[L.locks[i].t]?.tip||TIP[L.locks[i].t]}</p>`:'')+(tip?`<p class="next">${tip.t}</p>`:'')+`<div class="row">${btn('q'+i,!n?'Give me a tip':'Show my next move')}${n>1?btn('z'+i,'Solve it for me'):''}</div>`;
  const H=clueHints(i),k=Math.min(n,H.length);return(k?`<ol>${H.slice(0,k).map(x=>`<li>${x}</li>`).join('')}</ol>`:'')+(k<H.length?`<div class="row">${btn('q'+i,k===H.length-1?'Show the answer':k?'Next hint':'Give me a hint')}</div>`:'')}

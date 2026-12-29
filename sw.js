@@ -2,7 +2,7 @@
    The list of game files comes from games.js, so a new game works offline as soon as it is listed there. */
 importScripts('games.js');
 const C='shelf-v1',FONTS=['https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Young+Serif&display=swap',...GAMES.flatMap(g=>g.fonts||[])];
-const FILES=['./','games.js','icon.svg','icon-180.png','icon-512.png','site.webmanifest',...GAMES.flatMap(g=>[g.cover,...g.files])];
+const FILES=['./','games.js','bar.js','icon.svg','icon-180.png','icon-512.png','site.webmanifest',...GAMES.flatMap(g=>[g.cover,...g.files])];
 /* a stored redirect cannot answer a page load, so keep a clean copy */
 const clean=async r=>r.redirected?new Response(await r.blob(),{status:200,headers:{'content-type':r.headers.get('content-type')||''}}):r;
 const store=async()=>{const c=await caches.open(C);

@@ -50,26 +50,15 @@ a{color:inherit}:focus-visible{outline:4px solid var(--teal);outline-offset:3px}
 <main id="shelf"></main>
 <footer id="ft"><div class="in"><p>Your progress stays in the browser you play in. The house of locked rooms also gives you a save code, so you can carry it to another device.</p><p id="off" hidden style="margin-top:10px;font-weight:600">Saved on this device. You can play offline.</p></div></footer>
 </div>
-<style>
-#play{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--ink);z-index:5}
-#bar{display:flex;align-items:center;gap:14px;padding:6px 12px;background:var(--plum);color:var(--paper)}
-#bar a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:9px;background:#ffffff22;font-weight:700;text-decoration:none;font-size:16px;flex:none}
-#bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:15px}
-#frame{flex:1;min-height:0}#frame iframe{display:block;width:100%;height:100%;border:0}
-</style>
-<div id="play" hidden><div id="bar"><a href="#shelf" id="home">All games</a><span id="nm"></span></div><div id="frame"></div></div>
 <script src="games.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i);let now=null;
+const $=i=>document.getElementById(i);
 const where=g=>{try{const s=JSON.parse(localStorage.getItem(g.key));return s?g.progress(s):''}catch(e){return''}};
-const shelf=()=>{$('shelf').innerHTML=GAMES.map(g=>{const p=where(g);return`<section><div class="in game"><a class="box" href="#${g.id}" tabindex="-1" aria-hidden="true"><img src="${g.cover}" alt="${g.alt}" width="900" height="1125"></a><div class="what"><h2>${g.name}</h2><p>${g.text}</p><ul class="facts">${g.facts.map(f=>`<li>${f}</li>`).join('')}</ul><a class="go" href="#${g.id}">${p&&p!=='Escaped'?'Keep playing':'Play'}</a>${p?`<span class="at">${p}</span>`:''}</div></div><div class="plank"></div></section>`}).join('')+`<section><div class="in"><p class="next">This space is for the next one.<small>New games go on the shelf as they are finished.</small></p></div><div class="plank" style="margin:0"></div></section>`};
-const go=()=>{const g=GAMES.find(g=>'#'+g.id===location.hash);
- if(!g){const was=now;now=null;$('frame').textContent='';$('play').hidden=true;$('site').inert=false;document.title='The puzzle shelf';shelf();if(was)document.querySelector(`.go[href="#${was}"]`)?.focus();return}
- if(now===g.id)return;now=g.id;$('nm').textContent=g.name;document.title=g.name;const f=document.createElement('iframe');f.src=g.src;f.title=g.name;f.allow='clipboard-write; autoplay';$('frame').replaceChildren(f);$('play').hidden=false;$('site').inert=true;f.focus()};
-/* links are handled here too, in case the page is shown somewhere that ignores hash changes */
-addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();const h=a.getAttribute('href');if(location.hash!==h)location.hash=h;setTimeout(go)});
-addEventListener('hashchange',go);go();
+const shelf=()=>{$('shelf').innerHTML=GAMES.map(g=>{const p=where(g);return`<section><div class="in game"><a class="box" href="${g.src}" tabindex="-1" aria-hidden="true"><img src="${g.cover}" alt="${g.alt}" width="900" height="1125"></a><div class="what"><h2>${g.name}</h2><p>${g.text}</p><ul class="facts">${g.facts.map(f=>`<li>${f}</li>`).join('')}</ul><a class="go" href="${g.src}">${p&&p!=='Escaped'?'Keep playing':'Play'}</a>${p?`<span class="at">${p}</span>`:''}</div></div><div class="plank"></div></section>`}).join('')+`<section><div class="in"><p class="next">This space is for the next one.<small>New games go on the shelf as they are finished.</small></p></div><div class="plank" style="margin:0"></div></section>`};
+/* every game is its own page. Older links looked like #belt-rush, so those still work */
+const old=()=>{const g=GAMES.find(g=>'#'+g.id===location.hash);if(g)location.replace(g.src);return g};
+if(!old())shelf();addEventListener('hashchange',old);addEventListener('pageshow',e=>{if(e.persisted)shelf()});
 /* keep a copy on this device for playing with no connection */
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{$('off').hidden=false;if(navigator.onLine)r.active?.postMessage('refresh')}).catch(()=>{});
 }

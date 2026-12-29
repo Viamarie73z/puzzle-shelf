@@ -19,6 +19,7 @@ button.main{background:var(--coral);color:#33130c}button:active{transform:transl
 </style>
 </head>
 <body>
+<script src="../../bar.js"></script>
 <style>
 .view{height:100%;min-height:540px;display:flex;flex-direction:column;max-width:580px;margin:auto}
 header{display:flex;align-items:center;gap:8px;padding:10px 16px}header h1{font-size:23px;flex:1}header button{padding:8px 13px}
@@ -34,7 +35,7 @@ header{display:flex;align-items:center;gap:8px;padding:10px 16px}header h1{font-
 <main id="map" class="view"><header><h1>The house of locked rooms</h1><button id="snd">Sound on</button></header>
 <svg id="house" viewBox="0 0 400 520" role="group" aria-label="Map of the house"></svg><div id="foot" aria-live="polite"></div></main>
 <main id="play" class="view" hidden><header><button id="back">Map</button><h1 id="rn"></h1><button id="hint">Hints</button></header>
-<svg id="room" viewBox="0 0 400 580" role="group" aria-label="The room"></svg><p id="say" class="say" aria-live="polite"></p><div id="bag" aria-label="Things you are carrying"></div></main>
+<svg id="room" viewBox="0 0 400 580" role="group" aria-label="The room"></svg><button id="turn"></button><p id="say" class="say" aria-live="polite"></p><div id="bag" aria-label="Things you are carrying"></div></main>
 
 <style>
 dialog{width:min(520px,100%);max-width:none;max-height:94%;margin:auto auto 0;border:0;border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink);padding:18px 18px 22px;overflow:auto}
@@ -73,7 +74,29 @@ dialog p{margin:10px 0}.pic{display:block;width:100%;max-height:42vh;border-radi
 .msg{min-height:24px;text-align:center;color:var(--brass);font-weight:600}
 .h{border-top:1px solid #ffffff30;padding:12px 0}.h h3{margin:0 0 4px;font-size:17px}.h ol{margin:6px 0 10px;padding-left:22px}
 </style>
+<style>
+#turn{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 16px 0;padding:7px 14px;background:#f3dcc0;color:#33251c}#turn svg{width:21px;height:21px;flex:none}#turn small{font-weight:600;font-size:14px;color:#6b4a3a}
+@media(max-height:680px) and (max-width:599px){.view{min-height:490px}.view header{padding:5px 12px}.say{min-height:0;font-size:14px;line-height:1.3;padding:5px 12px 0}#bag{min-height:46px;padding:2px 12px 4px}#turn{margin:5px 12px 0}}
+@media(min-width:600px) and (max-height:760px){#play{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(220px,1fr);grid-template-rows:auto auto auto 1fr;max-width:920px;min-height:0;padding:8px 0}#play #room{grid-column:1;grid-row:1/-1;height:100%}#play>:not(#room){grid-column:2}#play #bag{align-content:flex-start}}
+#room.l{animation:tl .28s ease-out}#room.r{animation:tr .28s ease-out}@keyframes tl{from{transform:translateX(46px);opacity:.2}}@keyframes tr{from{transform:translateX(-46px);opacity:.2}}
+.note{font-style:italic;color:#a03a22;text-align:right;transform:rotate(-1.2deg)}
+.toy{display:block;width:100%;max-height:52vh;border-radius:10px;-webkit-user-select:none;user-select:none}.toy [data-i]{cursor:pointer;outline:none}#toy button{-webkit-user-select:none;user-select:none}#toy.won{pointer-events:none}
+.motto{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;margin:6px 0}.motto span{display:flex;gap:3px}.motto button,.motto b{width:30px;min-height:48px;padding:3px 0;border-radius:6px;background:#f6e7cf;color:#33251c;font:400 21px/1.15 "Young Serif",Georgia,serif;display:grid;justify-items:center;align-content:center}.motto b{background:#0003;color:var(--ink)}.motto small{font:600 12px/1.1 Figtree,sans-serif}.motto .on{background:var(--brass);box-shadow:0 0 0 2px var(--ink)}
+.pool{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 0}.pool button{width:48px;min-height:48px;padding:6px;font-size:20px;display:grid;place-items:center}.pool svg{width:30px;height:30px}.pool .used,.pool :disabled{opacity:.38}
+.find{display:flex;gap:12px;align-items:center;margin-bottom:8px}.find svg{width:52px;height:76px;flex:none;background:#8fc48a;border-radius:8px}.find p{margin:0}#cr{max-height:none;cursor:pointer}
+.twin{display:grid;gap:8px;justify-items:center}.twin svg{max-height:31vh;cursor:pointer}@media(min-width:560px) and (max-height:700px){.twin{grid-template-columns:1fr 1fr}}
+.drw{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#7c4029;padding:8px;border-radius:10px}.drw button{height:62px;padding:0;background:#f0dcc0;color:#33251c;border-radius:5px;box-shadow:inset 0 -5px 0 #c9a47a}.drw b{display:inline-block;font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1}.drw .up{background:#3a2010;color:#a87c55;box-shadow:inset 0 6px 0 #0007}
+.pol{position:relative;border-radius:12px;overflow:hidden}.pol svg{display:block;width:100%}.pol canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+.knob{display:grid;grid-template-columns:64px 46px 1fr 46px;gap:8px;align-items:center;margin-top:8px;font-weight:600}.knob button{padding:0;font-size:22px}.knob input{width:100%;height:44px;accent-color:var(--brass);margin:0}
+.dv{font:400 34px/1 "Young Serif",Georgia,serif;min-width:52px;text-align:center}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,82px));gap:8px;justify-content:center}.cards button{aspect-ratio:.82;padding:8px;background:repeating-linear-gradient(45deg,#a84f6d 0 8px,#93405a 8px 16px);border:4px solid #f6e7cf}.cards .up{background:#fffaf0}.cards .ok{opacity:.45}.cards svg{width:100%;height:100%}
+.hats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.hats button{height:230px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;padding:6px 4px 10px;background:#0003;border-bottom:9px solid #8c4c35;border-radius:10px 10px 3px 3px}.hats .goal{border-bottom-color:var(--brass)}.hats .on{background:#ffffff2e}.hats i{height:31px;border-radius:5px;box-shadow:inset 0 8px 0 #0002;transition:transform .15s}.hats .lift{transform:translateY(-16px)}
+.lt{gap:4px;flex-wrap:wrap}.lt button{width:34px;min-height:46px;padding:0;background:#f6e7cf;color:#33251c;font:400 24px "Young Serif",Georgia,serif;border-radius:6px}.slots button{width:52px;min-height:52px;padding:6px;border:2px solid var(--brass);background:#0004}.lt button{border:0;background:#f6e7cf;width:34px}.slots button svg{width:100%;height:100%}
+.tries{display:grid;gap:4px;margin:8px 0}.tries div{display:flex;align-items:center;gap:5px;background:#7b2f45;border-radius:8px;padding:4px 8px}.tries span{width:26px;height:26px;color:#ffd6cb}.tries svg{display:block}.tries b{font-size:14px;margin-left:auto}.tries b+b{margin-left:10px}
+.pin{position:relative;height:64px;border-radius:10px;background:#33251c;margin:16px 0;overflow:hidden}.pin i{position:absolute;top:0;bottom:0;background:var(--brass)}.pin u{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#fff;box-shadow:0 0 0 2px #33251c}.big{min-height:64px;min-width:220px;font-size:19px;touch-action:none}
+.srch{display:grid;gap:3px;max-width:400px;margin:auto}.srch button{aspect-ratio:1;min-height:0;padding:0;border-radius:6px;background:#f0dcc0;color:#33251c;font:400 21px/1 "Young Serif",Georgia,serif}.srch .on{background:var(--brass);box-shadow:0 0 0 3px var(--ink)}.srch .ok{background:#5fae6a;color:#10240f}.words{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:10px;font-weight:700}.words .ok{opacity:.5;text-decoration:line-through}
+</style>
 <dialog id="dlg" aria-labelledby="dt"><div class="top"><h2 id="dt"></h2><button id="close">Close</button></div><div id="body"></div></dialog>
-<script src="gen.js"></script><script src="draw.js"></script><script src="hints.js"></script><script src="app.js"></script>
+<script src="words.js"></script><script src="toygen.js"></script><script src="gen.js"></script><script src="draw.js"></script><script src="back.js"></script><script src="hints.js"></script><script src="toys.js"></script><script src="app.js"></script>
 </body>
 </html>

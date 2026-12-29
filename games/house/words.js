@@ -1,0 +1,136 @@
+/* Everything written down in the house. BOOK has twelve entries for each room's book; a house shows three of them,
+   so nothing repeats for four houses. After a | comes a note in the margin, in somebody else's handwriting. */
+const BOOK={
+kitchen:[
+'Nettle soup. Gather nettles. Regret it. Boil the nettles until one of you apologizes.|It was not the nettles.',
+'To test if an egg is fresh, place it in water. If it sinks, it is fresh. If it knocks, put it back exactly where you found it.',
+'Bread, the ordinary kind. Leave the dough somewhere warm to rise. I left it in the hall. It rose, and has not been seen since.|Try the fourth stair.',
+'Mr. Pell, the surveyor, stayed for lunch. He says the deed lists seven rooms. He counted nine before the soup and ten after it.',
+'Gravy for six. For seven, use the larger pan. For the one who does not sit down, leave it by the cellar door and do not wait.',
+'Plum jam. Makes four jars. I have made it eleven times and there are always four jars. I have stopped asking about the plums.|You are welcome.',
+'The icebox hums at night. I hummed back, to be civil. We are now on verse three.',
+'Seed cake, from Aunt Hester. She left the seeds out of the recipe on purpose, and has been smug about it for thirty years.',
+'Do not salt the water before you have counted the chairs.|And after?|After, it hardly matters.',
+'Mr. Pell came again to finish measuring the pantry. I gave him tea in the blue cup. The blue cup is back. It is very clean.',
+'Rice pudding. Serves everyone who is left.',
+'The cook before me wrote one line on this page and I have never improved on it: “Never cook for the number you can see.”'],
+bathroom:[
+'LOST: one Tuesday. Last seen between a Monday and a Wednesday. Sentimental value only. Apply to O. Vane.|We have it. It is fine.',
+'WEATHER: Rain, heavy at times, particularly in the upstairs corridor.',
+'LETTERS. Sir, I write to complain about the crossword. Nine across was my home address. The answer was correct.',
+'FOR SALE: bathtub, enamel, clawed feet. Must collect. It will not come if called.',
+'LOCAL SURVEYOR PRAISED. Mr. A. Pell has been commended for his thoroughness. He was unavailable for comment, and has been since March.',
+'CORRECTION: Yesterday we reported that the Vane house has nine rooms. The house has been in touch.|And was very polite about it.',
+'WANTED: locksmith. Must be patient. Must not ask who fitted the others.',
+'HOROSCOPE: You will take a short journey over water, then step out onto the mat. Beware of a tall door.',
+'NOTICE: The mirror maker regrets that he cannot offer refunds on mirrors that are “a little behind.”',
+'OBITUARIES: None today. The editor finds this suspicious.',
+'HOUSEHOLD TIPS: Steam reveals fingerprints on glass. If they are on the inside, wipe from the inside.|I tried. Nobody would hold the ladder.',
+'SHIPPING NEWS: The small boat outside the round window has not moved in nine days. We remind readers there is no sea there.'],
+dining:[
+'A charming evening. We were six at the table and seven in the photograph. Regards, the Drays.',
+'Superb goose. I did not care for the portrait. More precisely, it did not care for me. Col. Birtwhistle.|He slouched.',
+'Thank you for having us. We could not find the front door, so we are staying another night. Regards, still, the Drays.',
+'Seated opposite a Mr. Pell, who ate nothing and measured the table twice. He says it is longer on Thursdays.',
+'I asked for the salt and it was already moving. Excellent service. Miss I. Thorne.',
+'Third visit. The clock struck thirteen and everyone politely clapped. I believe it was embarrassed.',
+'We have been here three weeks. The children have learned to walk. We did not bring children. The Drays.|They seem happy.',
+'Lovely candles. I would only ask who it is that blows them out.',
+'I came to value the silver. There are eleven forks. I counted them eleven times and got twelve on the last. I have left without an invoice.',
+'Aunt Hester here. The food was adequate and the draught was not a draught. I left my hat on purpose. I want a reason to come back.',
+'No complaints. I was told very firmly to write that I have no complaints.|Thank you.',
+'We found the front door. It was behind us the whole time. We have decided to stay for pudding. Fondly, the Drays.'],
+bedroom:[
+'Went to bed at ten. Woke at four, in the same bed, in a different corner. One has to admire the commitment.',
+'I have started saying goodnight to the wardrobe. It is only manners. It has started saying it first.',
+'Dreamed about a corridor with a red door at the end. I am writing it down because this morning there was paint on my hands.|It suits you.',
+'Could not sleep. Counted sheep. There were forty-one, and then something counted me.',
+'Mr. Pell’s tape measure was under my pillow this morning, pulled out to eleven feet. The bed is six feet long. I have put it in the drawer.',
+'Slept beautifully. I do not trust it.',
+'Somebody tucked me in last night. The corners were excellent. I live alone.|You kick.',
+'I asked the ceiling a direct question and it creaked twice. We did not agree beforehand what two creaks meant. An oversight.',
+'The moon has been in the same pane since Sunday. I drew the curtains to give it some privacy.',
+'Found a second diary behind this one. Same handwriting. It is up to date as far as next Friday. Friday looks tiring.',
+'I have decided not to read about Saturday.|Sensible.',
+'If you are reading this, please feed the cat. If you cannot find a cat, please feed whatever has been eating the food.'],
+music:[
+'First movement: brisk. Second movement: slower. Third movement: something moved.',
+'The part of the tall stranger is played tonight by a tall stranger. We could not find his name. He was simply on time.|I am always on time.',
+'The audience is asked not to applaud between pieces, or to look at the empty seat, or to wonder who bought the ticket.',
+'The piano was tuned on Monday by Mr. Crumb, who is a locksmith. He said the principle was the same. He found a keyhole under middle C.',
+'Miss Thorne will sing. If Miss Thorne does not sing, somebody else will, and we ask that you do not turn around.',
+'There will be one intermission. If there is a second, please remain seated and be very quiet.',
+'This waltz was written for ten dancers. It has only ever been performed by nine. The steps leave a gap, and the gap keeps time.',
+'Critics called it “long.” Critics called it “still going.” The critics are in row F, and have been since the spring.',
+'With thanks to Mr. Pell, who measured the hall for us. The echo comes back a little late. He went to see what was keeping it.',
+'The bells are rung by hand. We have not established whose.|Guess.',
+'Encores will be given whether or not they are requested.',
+'The final page of this score is blank. Please listen to it in full.'],
+library:[
+'RULES. One: no talking. Two: if something else is talking, do not correct it. Three: no wet umbrellas.',
+'Overdue: “A Short History of the House,” forty years late. Borrowed by O. Vane. Fine: one room, payable on demand.|Paid.',
+'Volume nine of the encyclopedia covers everything from Hinge to House. We have thirty copies. We have no other volumes. We did not order any.',
+'A reader asks if we have a map of the building. We have several. They were accurate one at a time.',
+'Kindly return books to the shelf you found them on. If the shelf is gone, wait. It is usually only stretching.',
+'Mr. Pell has asked for the building plans, a lamp, sandwiches, and a longer rope. We could help with the sandwiches.',
+'The ladder has been returned to its place. It would like it known that it was not consulted.',
+'Found between pages 90 and 91: page 90½. It describes you reading it. The likeness is unkind but fair.|I thought it was flattering.',
+'The gentleman in the reading chair has not turned a page since autumn. We dust him on Fridays.',
+'Under “Doors, number of” the index lists nine. Under “Doors, actual” it says “see Pell.” Under “Pell” it says “see Doors.”',
+'Silence is requested. Silence has also been requesting things. We are looking into it.',
+'New arrivals: a novel in which nothing happens, slowly, to a woman in a house. She has asked for a sequel. We told her to look around.'],
+glasshouse:[
+'Planted beans. Told the beans about my day. The beans have asked for less detail.',
+'Something has been pruning the hedge at night. It does neat work. I left a note asking if it wants my job.|Yes.',
+'The tall fern leans toward the light in the mornings, and toward the house in the evenings. I have moved my chair.',
+'Miss Vane wants roses. The soil wants to be left alone. I am stuck in the middle, on eleven shillings a week.',
+'Watered everything. Watered it again, because the can was still full. The can has been full since June.',
+'Found Mr. Pell’s left boot in the compost. Not worn out. Just set down neatly, like he meant to come back for it.',
+'A moth sat on this page and would not move for an hour. When it left, the word under it had changed. It used to say “safe.”',
+'Pumpkins are coming on. One of them has a door. I am not going to be the one who mentions it.',
+'The scarecrow and I have swapped hats. His idea.|He looks well on it.',
+'Counted the panes: four hundred. Counted the reflections: four hundred and one. Drew the blinds.',
+'Dug where she told me not to. Found another garden, smaller, all in rows, with labels. The labels are dates. Filled it in again.',
+'I have grown a perfect marrow. There is nobody left to show it to. I have shown it to the ivy, which was generous.'],
+cellar:[
+'Received: nine barrels. Paid for: seven. Sent back: two. Received: nine barrels.',
+'Coal, one ton. Candles, four dozen. Rope, as much as he will sell us.|Longer.',
+'Item: one crate, unmarked, ticking. Item: one crate, unmarked, no longer ticking. The second is heavier.',
+'Rats: none. I had thought that was good news until the cat explained it to me. The cat has moved upstairs.',
+'Paid Mr. Crumb for a new lock on the far wall. He asked where the door was. I said the lock was for in case one turned up.',
+'Checked the far wall. It has a door now. The lock fits. Mr. Crumb has returned my money and left the county.',
+'Stairs down: fourteen. Stairs up: thirteen. I have written to somebody about it.',
+'Bottles, 212. Bottles with something written on the inside of the label, 212. It is the same word. I have entered it under Miscellaneous.',
+'Voices, one. Entered as “plumbing.”|I have a good singing voice.',
+'Mr. Pell, if you find this: the rope is tied to the third post. We pulled on it Sunday and something pulled back twice, which we took for yes.',
+'Inventory complete. Everything is present. One thing is present that was not on the list. It has been added to the list.',
+'The ledger balances. It has never balanced before. I checked it four times and went to stand outside for a while.'],
+attic:[
+'Dear Ottilie, thank you for the photograph of the house. Who is the woman in the top window? You wrote that you were holding the camera.',
+'Dear Miss Vane, I have now measured all nine rooms, and enclose my bill for ten. Yours faithfully, A. Pell.',
+'Dear Occupant, congratulations! You may already have been chosen.|You have.',
+'My dear O., I am so glad you are settling in. Do eat. Do write. Do stop signing your letters “we.” Hester.',
+'Dear Sir, we cannot insure the property described. Our man visited on the 4th and has written to say he is very happy there.',
+'Dear Miss Vane, further to my last: there is a stair behind the stair. I shall be an hour at most. A. Pell.',
+'Dear Miss Vane, it has been an hour. A. Pell.',
+'To whoever has the attic next: the third box is only hats. It is important to me that you believe that.',
+'Dear Ottilie, your letter arrived before I had written to you. I have tried to ask the questions you answered. How is the red door? Hester.',
+'Dear A. Pell, please find enclosed your other boot.|He says thank you.',
+'Dear Mother, I am quite well. The house and I have come to an arrangement. I do the talking. It does the remembering.',
+'Dear Reader, there is no letter in this envelope. You have been very thorough, though, and it has been noticed.']};
+/* pages from the hall floor, nine for each of the first three houses */
+const STORY=['Ottilie Vane bought this house for its nine rooms. The deed said seven. She thought it was a generous mistake.','The locks came by themselves. First on the icebox, then everywhere, like frost.','She learned that the house only locks what it wants found. She began to write things down.','Guests stopped coming. The house was hurt, she thought, and tried harder.','One morning the rooms had changed their puzzles overnight. She laughed for the first time in a year.','She could have left. The front door was the only one that never locked.','“It is not a trap,” she wrote. “It is a conversation.”','On the last page she thanks whoever comes next, and apologizes for the attic.','Her chair is by the round window, still warm. On it is a note: “Again tomorrow?” Below you, every lock in the house clicks shut.',
+'Survey, A. Pell. Day one. Nine rooms, soundly built. Client offers tea and says not to trust the total. Odd, but good tea.','Day two. Walked every wall with the tape. The inside of the house is four feet longer than the outside. I blame the tape.','Day three. New tape. Six feet.','Day five. There is a gap between the library and everything else. I knocked. I am a professional, so I will only record that it was answered.','Day nine. I asked Miss Vane who writes in the margins. She said, “Which margins?” Then she looked, and put the kettle on.','Day twelve. Stair behind the stair. Going down it goes up. I have eaten the sandwiches, against advice.','Day fourteen, or possibly nine again. I can hear dinner. I am directly beneath the dining room and also, I think, above it.','I have found where all the Tuesdays went. They are stacked very neatly. One is still warm.','Final figure: ten rooms. I am in the tenth. It is a pleasant room. It has a chair, a window, and a book with your name in it. My bill is enclosed.',
+'This page is in the other handwriting. It says: “I was seven rooms when they built me. I was lonely. I grew.”','“People leave when a door is open. I noticed that early. I am not proud of the locks. But you did stay to look at them.”','“Ottilie talked to me. The Drays complained to me, which is also talking. Mr. Pell knocked first. Nobody else has ever knocked.”','“I tried making another person once. I got the coat right.”','“The hat is mine now. Hester knows. We do not discuss it.”','“You always start with the kitchen, or you never do. I have a small wager with the wardrobe.”','“I do not keep anyone. I would like that written down. I only make it interesting to go.”','“There is one more room after this. There is always one more room after this. I am still deciding what goes in yours.”','The last page is a receipt: “Guests, current: 1.” Under it, in pencil, in handwriting a lot like yours: “Checked, and correct.”'];
+/* opening letters of ordinary diary lines */
+const LINES={A:['All the lamps flickered at once.','Aunt Hester never came back for her hat.','Asked the clock for the time. It hesitated.','Ate alone, in company.'],B:['Bring the good teacups down on Sunday.','Bells rang twice, though we own only one.','Broke a plate. By noon it was whole.','Bought new curtains. The old ones took it badly.'],C:['Cats refuse to cross the hall.','Cold tea again this morning.','Counted the spoons. Lost my nerve at forty.','Caught my reflection yawning first.'],D:['Dust settles faster in here than anywhere.','Do not trust the third stair.','Dinner was quiet, apart from the walls.','Drew a map. It has already gone out of date.'],E:['Every door was shut when I woke.','Even the mice are quiet today.','Eleven chairs now. I own ten.','Echo was late again.'],F:['Fog on the lawn until noon.','Four letters came, all of them blank.','Found my glasses. They had been watching me.','Fire lit itself, which was thoughtful.'],G:['Gloves are still missing.','Guests left early, and quickly.','Good soup. No idea who made it.','Gate was open. We have no gate.'],H:['Hardly slept.','Half the clocks agree, which is an improvement.','Heard my name. Did not answer. Heard it again, ruder.','Hung a picture. It chose another wall.'],I:['I heard footsteps and they were mine.','Ink stains on the ceiling, somehow.','It rained in the corridor.','Invited nobody. Everyone came.'],L:['Lost my spectacles, found them on the roof.','Late supper, no company.','Left a light on for whoever it is.','Learned to knock before opening cupboards.'],M:['My shadow was slow today.','Mended the curtain.','Mirror needs winding.','Mr. Pell’s hat is on the stand. Mr. Pell is not.'],N:['Nobody answers when I ring.','New candles needed.','Nothing happened today, twice.','North has moved again.'],O:['Owls in the chimney.','Only the hallway creaked tonight.','Opened a window. It closed me out.','Ordered coal. Received an apology.'],P:['Paid the coalman in buttons.','Perhaps I will leave tomorrow.','Polished the doorknobs. One of them purred.','Post came. All of it was from me.'],R:['Rain from every direction.','Rooms seem larger after dark.','Read the same page all evening. It changed.','Rug has turned to face the door.'],S:['Somebody has been winding the clocks.','Supper for one, set for two.','Soup asked after me.','Stairs in a good mood today.'],T:['The wallpaper has moved again.','Toast burned, as is the custom.','Today was Wednesday, for the second time.','Told a joke. Something in the pantry laughed.'],W:['Wind in the keyholes, almost a tune.','Woke at dawn to a tidy house. I had not tidied.','Went for a walk. Came back to where I had not started.','Wardrobe is sulking.'],Y:['Yesterday took too long.','You would laugh at my new hat.','Yawned. So did the hall.','Yellow paint on the cat. We have no yellow paint.']};
+/* the ways a clue can be put into words */
+const SAY={up:['I see to the smallest first, always, and the largest last.','The small ones get nervous, so I start with those and work up to the largest.','Begin with the least of them. The biggest can wait. It is used to it.'],down:['Guests reach for the largest first. The smallest is always left for me.','Age before beauty, and size before either. Biggest first, then down to the smallest.','I start with the largest, in case I lose interest before the smallest.'],rtl:['Grandmother read everything from right to left, shelves included. I have caught the habit.','The draught comes from the right, so that is where I start. I finish on the left, where it is warm.'],calm:['Counting calms me.','I count them every evening. So far they have let me.','I have counted them so often that they hold still for it.'],hup:['In the family photograph we stood by height: the shortest first, the tallest last. It is the only proper way to line up.','They were told to line up properly: shortest first, tallest last. The tallest is still upset.'],hdown:['In the family photograph we stood by height: the tallest first, the shortest last. It is the only proper way to line up.','Tallest first, shortest last. That is how we leave a burning building, and how we do everything else.'],shelf:['I am particular about my %. From left to right:','Someone has been moving my %. They go like this, from left to right:','The % argue if they are out of order. From left to right:'],ribbon:['The ribbons, in the order I tied them:','I tied a ribbon for each day I stayed indoors. In order:','Ribbons on the banister, so I could find my way back. In the order I tied them:'],walk:['A walk before breakfast.','I followed the footprints. They were mine, but recent.','Sent to look for Mr. Pell.','The cat led and I followed.'],walkend:['Then I was tired, and stopped.','That is where the footprints ended.','Then it was dark, rather suddenly.','Then we both pretended we had meant to come here.'],stars:['Clear at last.','No moon. Good.','The window faced the sky tonight, for a change.'],cake:['Aunt Hester’s cake. % ounces altogether, not a crumb over. She never would say what went in it.','A cake for a birthday nobody will own up to. % ounces exactly, or it sulks.','“% ounces,” says the note. “It will know.”']};
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday','The other Tuesday','Monday, again'],WX=['rain','fog','clear sky','wind','frost','still air','thunder','rain, indoors','no weather'];
+/* the framed motto: a sentence in numbers */
+const MOTTO=['THE STAIRS REMEMBER YOU','NOBODY LIVES IN THE WALLS','PLEASE WIPE YOUR FEET AND FATE','THE KETTLE KNOWS WHAT IT DID','DO NOT FEED THE HALLWAY','HOME IS WHERE THE LOCKS ARE','MIND THE GAP IN THE STORY','THE CLOCK IS ONLY GUESSING','ALL GUESTS LEAVE EVENTUALLY','THIS SIGN WAS HERE BEFORE YOU','DINNER IS AT EIGHT OR ELSE','THE LAST ONE OUT WAS WRONG','WE SAVED YOU A CHAIR','THERE IS NO TENTH ROOM','TRUST THE CAT NOT THE MIRROR','KNOCK TWICE THEN APOLOGIZE','EVERY DOOR IS A QUESTION','YOUR COAT HAS GONE AHEAD','THE GARDEN WINS IN THE END','KEEP CALM AND COUNT THE ROOMS','SOMEBODY WINDS THE CLOCKS','LEAVE THE LIGHT ON FOR HIM','THE HOUSE IS NOT ANGRY','ASK THE WARDROBE NICELY','SILENCE IS A KIND OF GUEST','MR PELL SENDS HIS REGARDS','THE WALLPAPER HAS OPINIONS','GOOD MANNERS OPEN SOME DOORS','NO REFUNDS ON LOST TUESDAYS','THE SOUP WAS A WARNING'];
+/* the typewriter: one long word and what it is */
+const TYPED=[['STAIRCASE','Goes up and down without moving. This one may be an exception.'],['DOORKNOB','You turn it. Sometimes it turns back.'],['WALLPAPER','It is always up against the wall, and has seen everything.'],['CHIMNEY','Santa’s front door, and the owls’.'],['TEASPOON','Small, silver, and always one short.'],['MOONLIGHT','The sun’s, secondhand.'],['CUPBOARD','Knock first.'],['LANTERN','A flame with a handle.'],['KEYHOLE','The smallest window in the house.'],['UMBRELLA','Bad luck indoors. Here, simply practical.'],['CURTAINS','They are drawn, but not by an artist.'],['SPYGLASS','It brings the far things near, whether they agreed or not.'],['HALLWAY','A room with commitment issues.'],['FOOTSTEP','You hear one, and wait for the other.'],['WHISPER','A shout wearing slippers.'],['PORTRAIT','It hangs around all day, staring.'],['SURVEYOR','He measures. He is still measuring.'],['MATTRESS','Where the day is put away.'],['FIREPLACE','The only guest allowed to smoke indoors.'],['CARDIGAN','A blanket with ambition.'],['LOCKSMITH','He has a key interest in his work.'],['TELEPHONE','It rings, and one of you is brave.'],['MARMALADE','Oranges, resigned to their fate.']];
+/* who you tapped, when it was not Mr. Pell */
+const NOTPELL=['That is Mrs. Dray. She says hello.','That is Mr. Dray. He would like to go home.','That is Colonel Birtwhistle, slouching.','That is Miss Thorne. She was mid-song.','That is a coat stand. A convincing one.','That is Mr. Crumb. He is not here, and you did not see him.','That is Aunt Hester. She has seen the hat.','That is a tall stranger. He nods. You nod.','That is somebody’s uncle. Nobody will say whose.','That one is not on the guest list. Move along.'];
+if(typeof module!=='undefined')module.exports={BOOK,STORY,LINES,SAY,DAYS,WX,MOTTO,TYPED,NOTPELL};

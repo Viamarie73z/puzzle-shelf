@@ -1,34 +1,33 @@
 /* The game: saved progress, the map, the room and its close-ups. */
 const $=i=>document.getElementById(i),KEY='locked-rooms-v1';
-const STORY=['Ottilie Vane bought this house for its nine rooms. The deed said seven. She thought it was a generous mistake.','The locks came by themselves. First on the icebox, then everywhere, like frost.','She learned that the house only locks what it wants found. She began to write things down.','Guests stopped coming. The house was hurt, she thought, and tried harder.','One morning the rooms had changed their puzzles overnight. She laughed for the first time in a year.','She could have left. The front door was the only one that never locked.','“It is not a trap,” she wrote. “It is a conversation.”','On the last page she thanks whoever comes next, and apologizes for the attic.','Her chair is by the round window, still warm. On it is a note: “Again tomorrow?” Below you, every lock in the house clicks shut.'];
 const newHouse=n=>({n,rooms:{}});
-let G={v:2,base:Math.floor(Math.random()*1e9),house:newHouse(1),snd:1,total:0},cur=null,L=null,S=null,open=null,pick=-1,msg='',page=0,ac;
+let G={v:3,base:Math.floor(Math.random()*1e9),house:newHouse(1),snd:1,total:0},cur=null,L=null,S=null,open=null,pick=-1,msg='',page=0,ac;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
 const tone=(f,d=.08,at=0,v=.06)=>{if(!G.snd)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}};
 const tick=()=>tone(520,.05),bad=()=>{tone(150,.16);tone(120,.2,.1)},good=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.35,i*.1));
 
 const cache={};
-const level=r=>{const x=G.house.rooms[r]||(G.house.rooms[r]={try:0}),k=[G.base,G.house.n,r,x.try].join();return cache[k]||(cache[k]=gen(hash(k),r,G.house.n))};
+const level=r=>{const x=G.house.rooms[r]||(G.house.rooms[r]={try:0}),k=[G.base,G.house.n,r,x.try].join();return cache[k]||(cache[k]=build(G.base,G.house.n,r,x.try))};
 const fresh=()=>({open:{},fit:{},in:{},grid:{},hints:{},lamp:0,t:0});
 const doneN=()=>ORDER.filter(r=>G.house.rooms[r]?.done).length;
 
-/* save codes: the whole house packed into a few letters. Any change to gen.js that alters rooms also breaks old codes. */
+/* save codes: the whole house packed into a few letters. A change to how rooms are built needs a new version number; older codes then keep finished rooms only. */
 const AB='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const OLDN={kitchen:3,bathroom:3,dining:4,bedroom:4,music:4,library:5,glasshouse:5,cellar:5,attic:6}; /* rooms in codes from the first version, which start with 01 */
-const lockN=(r,h)=>Math.min(6,ROOMS[r].n+h-1);
+const lockN=lockCount;
 const vput=v=>{let o='';do{const c=v&7;v>>=3;o+=(v?'1':'0')+c.toString(2).padStart(3,'0')}while(v);return o};
 const sum=b=>(hash(b)&4095).toString(2).padStart(12,'0');
-function toCode(g){let b='10'+g.base.toString(2).padStart(30,'0')+vput(g.house.n);
+function toCode(g){let b='11'+g.base.toString(2).padStart(30,'0')+vput(g.house.n);
  for(const r of ORDER){const x=g.house.rooms[r]||{},n=lockN(r,g.house.n),op=x.st?.open||{},all=!!op[n-1],any=Object.keys(op).length;
   if(!x.done&&!x.try&&!any){b+='0';continue}
   b+='1'+(x.done?'1':'0')+(x.try?'1'+vput(x.try):'0')+(all?'1':'0');if(!all)for(let i=0;i<n-1;i++)b+=op[i]?'1':'0'}
  b=sum(b)+b;while(b.length%5)b+='0';return b.match(/.{5}/g).map(x=>AB[parseInt(x,2)]).join('').match(/.{1,4}/g).join('-')}
 function fromCode(t){const c=t.toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1');if(c.length<10||c.length>80||[...c].some(x=>!AB.includes(x)))return null;
  const all=[...c].map(x=>AB.indexOf(x).toString(2).padStart(5,'0')).join('');let p=12;const get=n=>{const v=all.slice(p,p+n);p+=n;return v.length===n?parseInt(v,2):NaN},vget=()=>{let v=0,s=0,m;do{m=get(1);v|=get(3)<<s;s+=3}while(m===1&&s<24);return v};
- const ver=get(2);if(ver!==1&&ver!==2)return null;const base=get(30),n=vget();if(!n)return null;const g={v:2,base,house:newHouse(n),snd:G.snd,total:0};let k=0;
- for(const r of ORDER){if(!get(1))continue;const x=g.house.rooms[r]={try:0};if(get(1)){x.done=1;if(n===1)x.story=k++}if(get(1))x.try=vget();const N=ver===1?Math.min(6,OLDN[r]+n-1):lockN(r,n),full=get(1),op=[];for(let i=0;i<N-1;i++)op.push(full?1:get(1));op.push(full);
+ const ver=get(2);if(!ver)return null;const base=get(30),n=vget();if(!n)return null;const g={v:3,base,house:newHouse(n),snd:G.snd,total:0};let k=0;
+ for(const r of ORDER){if(!get(1))continue;const x=g.house.rooms[r]={try:0};if(get(1)){x.done=1;if(n<4)x.story=(n-1)*9+k++}if(get(1))x.try=vget();const N=ver===1?Math.min(6,OLDN[r]+n-1):lockN(r,n),full=get(1),op=[];for(let i=0;i<N-1;i++)op.push(full?1:get(1));op.push(full);
   if(p>all.length)return null;
-  if(ver===2&&op.some(Boolean)){const Q=gen(hash([base,n,r,x.try].join()),r,n),st=x.st={open:{},fit:{},in:{},grid:{},hints:{},lamp:0,t:0,loaded:1};
+  if(ver===3&&op.some(Boolean)){const Q=build(base,n,r,x.try),st=x.st={open:{},fit:{},in:{},grid:{},hints:{},lamp:0,t:0,loaded:1};
    op.forEach((o,i)=>{if(!o)return;const l=Q.locks[i];st.open[i]=1;if('part'in Q.need[i])st.fit[i]=1;if(Q.lens===i)st.lamp=1;if(SELF[l.t])return;st.in[i]=l.t==='word'?l.ans.map((v,j)=>l.wheels[j].indexOf(v)):[...l.ans]})}}
  if(p>all.length||all.length-p>4||/1/.test(all.slice(p))||sum(all.slice(12,p))!==all.slice(0,12))return null;
  g.total=(n-1)*9+ORDER.filter(r=>g.house.rooms[r]?.done).length;return g}
@@ -51,31 +50,34 @@ function map(){cur=null;$('room').innerHTML='';$('play').hidden=true;$('map').hi
 const foot=t=>{const d=doneN();$('foot').innerHTML=`<p><b>House ${G.house.n}: ${d} of 9 rooms escaped</b></p>${d===9?'':`<p class="soft">${t}</p>`}<div class="row">${d===9?btn('next',`Enter house ${G.house.n+1}`,'main'):''}${btn('sv','Save or load')}</div>`};
 
 /* room */
-const enter=(r,anew)=>{const x=G.house.rooms[r]||(G.house.rooms[r]={try:0});if(anew){x.try++;delete x.st}L=level(r);S=x.st=x.st||fresh();cur=r;page=0;$('house').innerHTML='';$('map').hidden=true;$('play').hidden=false;document.body.style.setProperty('--bg',ROOMS[r].bg);$('rn').textContent=ROOMS[r].name;$('say').textContent=S.t?'You are back where you left off.':'The door clicks shut behind you. Tap anything to look closer.';save();draw()};
+const enter=(r,anew)=>{const x=G.house.rooms[r]||(G.house.rooms[r]={try:0});if(anew){x.try++;delete x.st}L=level(r);S=x.st=x.st||fresh();cur=r;page=0;$('house').innerHTML='';$('map').hidden=true;$('play').hidden=false;document.body.style.setProperty('--bg',ROOMS[r].bg);$('rn').textContent=ROOMS[r].name;$('say').textContent=S.t?'You are back where you left off.':U_say();save();draw()};
+const HELLO=['The door clicks shut behind you. Tap anything to look closer.','Locked in again. Somewhere, politely, something claps.','The door closes. It sounds pleased.','You are in. That was the easy part.','The lock turns by itself. It has been practicing.'],U_say=()=>HELLO[doneN()?1+Math.floor(Math.random()*4):0];
 const door=()=>L.locks.length-1;
 const PART={digits:'number wheel',word:'letter wheel',arrows:'lever knob',colour:'glass button',switch:'fuse',clock:'minute hand',pipes:'valve wheel',lights:'light bulb',slider:'picture piece',queens:'chess queen',nono:'mosaic tile',rings:'brass lever',jugs:'tap handle',beds:'garden trowel',simon:'winding key',seats:'place card',piano:'piano key',scales:'brass weight'};
 const GONE={pipes:'The valve has no wheel, so nothing can be turned.',lights:'One bulb is missing, and none of them will light.',slider:'The picture is cut into squares, and one piece is gone.',queens:'A game is set up, but one queen is missing.',nono:'A pattern of loose tiles. One is missing.',rings:'Three rings with gaps in them. The lever that turns them has been taken.',jugs:'The barrels are joined by pipes, but the tap has no handle.',beds:'The soil is packed hard. You need something to dig with.',simon:'It needs winding, and there is no key.',seats:'Six places, five cards.',piano:'One key is missing, and the lid will not stay up without it.',scales:'The pan hangs crooked. A weight is missing.',clock:'Stopped. The minute hand is gone, and a small door is shut tight.',switch:'Six switches, all dead. The fuse is gone.'};
-const pname=j=>j===door()?'door key':L.locks[j].t==='rack'?{bottle:'small bottle',book:'missing book',portrait:'missing portrait',case:'missing suitcase'}[POOLS[ROOMS[L.room].pool][0]]:PART[L.locks[j].t];
+const pname=j=>j===door()?'door key':L.locks[j].t==='rack'?{bottle:'small bottle',book:'missing book',portrait:'missing portrait',case:'missing suitcase'}[POOLS[ROOMS[L.room].pool][0]]:TOYS[L.locks[j].t]?.part||PART[L.locks[j].t];
 const gives=i=>{const g=L.locks[i].gives;return!g?null:g.k==='part'?{k:'part',j:g.j,n:pname(g.j)}:g.j===L.lens?{k:'lens',n:'red lens'}:{k:'paper',j:g.j,n:'torn page'}};
-const lname=i=>i===door()?'The way out':ROOMS[L.room].hosts[L.locks[i].slot][0];
+const lname=i=>i===door()?'The way out':TOYS[L.locks[i].t]?TOYS[L.locks[i].t].name:ROOMS[L.room].hosts[L.locks[i].slot][0];
 const missing=i=>'part'in L.need[i]&&!S.fit[i],own=i=>S.open[L.need[i].part];
 const ICO={part:'<path d="M12 3l3 3 4-1 0 4 3 3-3 3 0 4-4-1-3 3-3-3-4 1 0-4-3-3 3-3 0-4 4 1z" fill="#e8bd5c"/><circle cx="12" cy="12" r="3.5" fill="#33230a"/>',key:'<g fill="none" stroke="#e8bd5c" stroke-width="2.6"><circle cx="8" cy="8" r="4.6"/><path d="M11 11l9 9M17 17l3-3"/></g>',lens:'<circle cx="12" cy="12" r="9" fill="#ff4b3e" stroke="#e8bd5c" stroke-width="2.6"/>',paper:'<path d="M5 2h14v18l-3 2-3-2-3 2-3-2-2 1z" fill="#fff8ea" stroke="#8a5a44"/><path d="M8 7h8M8 11h8M8 15h5" stroke="#8a5a44" stroke-width="1.6"/>'};
-function draw(){$('room').innerHTML=DEFS+`<g clip-path="url(#fr)">${scene(L,S,true)}</g>`;
+function draw(){$('room').innerHTML=DEFS+`<g clip-path="url(#fr)">${S.side?sceneBack(L,S):scene(L,S,true)}</g>`;
+ const n=L.locks.filter((l,i)=>!S.open[i]&&!!TOYS[l.t]!==!!S.side).length;$('turn').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 0 1 14-3l2 2M20 14a8 8 0 0 1-14 3l-2-2M20 4v5h-5M4 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Turn around<small>${n?`${n} lock${n>1?'s':''} on the other wall`:'nothing locked on the other wall'}</small>`;
  $('bag').innerHTML=L.locks.map((l,i)=>{const g=S.open[i]&&gives(i);if(!g||g.k==='part'&&S.fit[g.j]||g.k==='lens'&&S.lamp)return'';const ic=`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[g.n==='door key'?'key':g.k]}</svg>${cap(g.n)}`;return g.k==='paper'?`<button data-p="${g.j}">${ic}</button>`:`<span>${ic}</span>`}).join('')||'You are carrying nothing.'}
 
 /* close-ups */
 const btn=(id,t,c='')=>`<button id="${id}" class="${c}">${t}</button>`;
 const art=(s,red)=>s.type==='grid'?`<div class="paper"><div class="gr">${s.p.map((v,i)=>{const e=S.grid[s.j]?.[i]||'',m=s.mk.includes(i),x=v||e;return`<button id="g${s.j}-${i}" class="${i%4===1?'r':''} ${(i>>2)===1?'b':''}" ${v?'disabled':''} aria-label="Row ${(i>>2)+1}, column ${i%4+1}${m?', circled':''}: ${x||'empty'}">${m?`<i>${x}</i>`:x}</button>`}).join('')}</div></div>`:`<svg class="pic" viewBox="0 0 260 200" role="img" aria-label="${ALT[s.type]}"><rect width="260" height="200" fill="${red?'#c42a22':'#f6e7cf'}"/>${clueArt(s,red?'#fff':INK)}</svg>`+(s.cap?`<p>${s.cap}</p>`:'')+(s.mir?'<p>The caption reads: “The house, seen in the pond.”</p>':'');
 const ALT={stars:'Six constellations, each named',dice:'A row of dice',tangle:'Tangled strings running from dots to numbers',staff:'A short tune in musical notes',staffkey:'Seven musical notes, each with its letter',reflect:'Six bottles above their reflections',sums:'Sums made of shapes, with a row of shapes below',chart:'Eight symbols, each with a letter or number beneath',msg:'A row of symbols',maze:'A small maze from a dot to a star',cards:'Overlapping colored papers',windows:'A house with six windows, some lit',six:'Six candles, some lit',hands:'A moth inside a ring of twelve dots, with two lines from its center',mirror:'A clock face, reversed'};
-const text=p=>[p.text,p.lines,p.rules].flat().filter(Boolean).map(x=>`<p>${x}</p>`).join('');
+const text=p=>[p.text,p.lines,p.rules].flat().filter(Boolean).map(x=>`<p>${x}</p>`).join('')+(p.notes||[]).map(x=>`<p class="note">${x}</p>`).join('');
 const leaf=(p,c)=>p.spec?art(p.spec):`<div class="paper ${c}">${p.day?`<small>${p.day}</small>`:''}${text(p)}</div>`;
 const ARR='↑→↓←',pad=v=>String(v).padStart(2,'0');
-const init=i=>{const l=L.locks[i];if(!S.in[i]||l.t==='queens'&&S.in[i].length!==l.N*l.N)S.in[i]=l.init?[...l.init]:l.t==='digits'||l.t==='word'?Array(l.n).fill(0):l.t==='switch'?Array(6).fill(0):l.t==='clock'?[12,0]:[];return S.in[i]};
+const init=i=>{const l=L.locks[i];if(TOYS[l.t])return S.in[i]=S.in[i]||JSON.parse(JSON.stringify(l.init));if(!S.in[i]||l.t==='queens'&&S.in[i].length!==l.N*l.N)S.in[i]=l.init?[...l.init]:l.t==='digits'||l.t==='word'?Array(l.n).fill(0):l.t==='switch'?Array(6).fill(0):l.t==='clock'?[12,0]:[];return S.in[i]};
 const wheels=(a,f)=>`<div class="wheels shake">${a.map((v,i)=>`<div><button id="u${i}" aria-label="Wheel ${i+1}, next">▲</button><b>${f(v,i)}</b><button id="d${i}" aria-label="Wheel ${i+1}, previous">▼</button></div>`).join('')}</div>`;
 function lockUI(i){const l=L.locks[i],a=init(i),k=POOLS[ROOMS[L.room].pool][0];
  if(S.open[i]){if(i===door())return won();const g=gives(i);return`${MUI[l.t]&&msg?MUI[l.t](l,a,1):''}<p>${msg?`It opens. Inside is a <b>${g.n}</b>.`:`Open. You took the ${g.n}.`}</p>${msg?`<div class="row">${btn('ok','Take it','main')}</div>`:''}`}
  let h=l.t==='clock'?`<svg class="pic shake" viewBox="0 0 240 200" role="img" aria-label="Clock face"><rect width="240" height="200" fill="#0003"/>${face(120,100,82,a[0],a[1],!missing(i),1)}</svg>`:l.t==='rack'?rack(l,a,k,missing(i)):'';
- if(missing(i)){const p=pname(i);return h+`<p>${i===door()?'Locked twice over: there is a keyhole as well, and nothing moves until it turns.':l.t==='rack'?'There is a gap on the shelf. One is missing.':GONE[l.t]||`Shut tight, and the lock is broken. The ${p} is gone.`}</p>${own(i)?`<div class="row">${btn('fit',i===door()?'Turn the key':l.t==='rack'||l.t==='seats'?'Put it back':l.t==='beds'?'Dig over the soil':`Fit the ${p}`,'main')}</div>`:''}`}
+ if(missing(i)){const p=pname(i);return h+`<p>${i===door()?'Locked twice over: there is a keyhole as well, and nothing moves until it turns.':l.t==='rack'?'There is a gap on the shelf. One is missing.':TOYS[l.t]?.gone||GONE[l.t]||`Shut tight, and the lock is broken. The ${p} is gone.`}</p>${own(i)?`<div class="row">${btn('fit',i===door()?'Turn the key':l.t==='rack'||l.t==='seats'?'Put it back':l.t==='beds'?'Dig over the soil':`Fit the ${p}`,'main')}</div>`:''}`}
+ if(TOYS[l.t])return`<div id="toy" class="t-${l.t}"></div>`;
  if(MUI[l.t]&&l.t!=='rack')return MUI[l.t](l,a,0);
  if(l.t==='digits')h=wheels(a,v=>v);
  if(l.t==='word')h=wheels(a,(v,x)=>l.wheels[x][v]);
@@ -111,7 +113,7 @@ const hintsN=()=>Object.values(S.hints).reduce((a,b)=>a+b,0);
 const won=()=>{const x=G.house.rooms[cur],d=doneN();return`<p style="font:400 23px/1.25 'Young Serif',Georgia,serif">You escaped the ${ROOMS[cur].name.toLowerCase()}!</p>${S.loaded?'':`<p>Time: ${Math.floor(S.t/60)} min ${S.t%60} s. Hints used: ${hintsN()}.</p>`}${x.story!=null?`<div class="paper torn"><small>A page from the hall floor</small><p>${STORY[x.story]}</p></div>`:''}<div class="row">${d===9?btn('next',`Enter house ${G.house.n+1}`,'main'):btn('home','Back to the map','main')}${btn('anew','New puzzles in this room')}</div>`};
 const ready=i=>!S.open[i]&&Object.values(L.need[i]).every(k=>S.open[k])&&!(L.clues[i].k==='rackword'&&!S.open[L.locks.findIndex(x=>x.t==='rack')]);
 const hints=()=>S.open[door()]?'<p>Nothing left to solve here.</p>'+`<div class="row">${btn('swap','Swap this room for new puzzles')}</div>`:`<p>You have what you need to open ${L.locks.filter((l,i)=>ready(i)).length>1?'these':'this'} right now.</p>`+L.locks.map((l,i)=>ready(i)?`<div class="h"><h3>${lname(i)}</h3>${missing(i)?`<p>You are carrying the ${pname(i)} it needs.</p>`:hintBox(i)}<div class="row">${btn('v'+i,'Go to it')}</div></div>`:'').join('')+`<div class="row">${btn('swap','Swap this room for new puzzles')}</div>`;
-const DEC={vase:'Flowers in a blue vase. Painted, so they keep.',fish:'An orange fish with a private expression.',moth:'A purple moth on pale paper.',hills:'Green hills under a mild sun.',boat:'A small boat, going nowhere in particular.'};
+const DEC={vase:'Flowers in a blue vase. Painted, so they keep.',fish:'An orange fish with a private expression.',moth:'A purple moth on pale paper.',hills:'Green hills under a mild sun.',boat:'A small boat, going nowhere in particular.',door:'A corridor with a red door at the end. The paint looks fresh.',cat:'A black cat. It was facing the other way when you came in.',tree:'A bare tree. Somebody has left a coat on the lowest branch, very small.',stairs:'A staircase, painted with great care. There is one more step than you expect.'};
 function view(){const o=open.o,R=ROOMS[cur];if(o==='save')return['Save or load',saveUI()];
  if(o[0]==='l'&&o!=='lamp'){const i=open.i;return[lname(i),lockUI(i)+(!S.open[i]&&!missing(i)?`<div class="h">${ready(i)?hintBox(i):'<p class="soft">You have not found the clue for this one yet. Try opening something else first.</p>'}</div>`:'')]}
  if(o==='paper')return['A torn page',leaf(L.papers[open.j],'torn')];
@@ -119,27 +121,30 @@ function view(){const o=open.o,R=ROOMS[cur];if(o==='save')return['Save or load',
  if(o==='sill')return[cap(R.row.replace('the ','')),L.row?`<svg class="pic" viewBox="0 0 340 170" role="img" aria-label="${L.row.items.map(x=>`${x.name||x.n+' marks'}, size ${x.z+1} of ${L.row.items.length}`).join('; ')}"><rect width="340" height="170" fill="${R.pal[0][0]}"/>${rowOf(L.row,340,154,1.22)}<path d="M0 154H340v16H0z" fill="#fff1de"/></svg>`:'<p>Two empty vases. They match, which is all you can say for them.</p>'];
  if(o==='lamp')return['The lamp',S.lamp?'<p>It throws a red beam across the room.</p>':L.lens==null?'<p>A brass lamp. It works, and that is all it does.</p>':`<p>A brass lamp, tilted toward a picture. There is an empty ring in front of the bulb.</p>${S.open[L.need[L.lens].clue]?`<div class="row">${btn('lens','Fit the red lens','main')}</div>`:''}`];
  if(o[0]==='p'){const k=o[1],red=k==='A'&&S.lamp,s=red?L.hidden:L.pics[k],t=cap(R.pics[k].replace('the ',''));if(s)return[t,art(s,red)+(red?'<p>White ink glows where there was none before.</p>':'')];
-  if(/mat|rug|runner|towel|quilt/.test(R.pics[k]))return[t,'<p>You turn it over. The other side is the same, but inside out.</p>'];const d=L.dec[k];return[t,`<svg class="pic" viewBox="0 0 260 200"><rect width="260" height="200" fill="#f6e7cf"/>${decor(d)}</svg><p>${DEC[d]}</p>`]}
+  if(k<'D'&&/mat|rug|runner|towel|quilt/.test(R.pics[k]))return[t,'<p>You turn it over. The other side is the same, but inside out.</p>'];const d=L.dec[k];return[t,`<svg class="pic" viewBox="0 0 260 200"><rect width="260" height="200" fill="#f6e7cf"/>${decor(d)}</svg><p>${DEC[d]}</p>`]}
  if(o[0]==='h'&&R.hosts[o.slice(1)])return[R.hosts[o.slice(1)][0],`<p>${R.hosts[o.slice(1)][2]}</p>`];
+ if(o[0]==='x')return[IDLE[o[1]][0],`<svg class="pic" viewBox="-90 -118 180 128" aria-hidden="true">${IDLE[o[1]][2]()}</svg><p>${IDLE[o[1]][1]}</p>`];
  return['Hints',hints()]}
-const render=()=>{const f=document.activeElement?.id,[t,b]=view();$('dt').textContent=t;$('body').innerHTML=b;if(open.i!=null&&!S.open[open.i])for(const c of S.tip?.[open.i]?.c||[])$('k'+c)?.classList.add('hi');if(f&&f!=='close')$(f)?.focus({preventScroll:true})};
+const render=()=>{const f=document.activeElement?.id,[t,b]=view();$('dt').textContent=t;$('body').innerHTML=b;if($('toy'))playToy(open.i,$('toy'));if(open.i!=null&&!S.open[open.i])for(const c of S.tip?.[open.i]?.c||[])$('k'+c)?.classList.add('hi');if(f&&f!=='close')$(f)?.focus({preventScroll:true})};
 const show=o=>{open=typeof o==='string'?{o}:o;if(/^l\d$/.test(open.o))open.i=+open.o[1];pick=-1;msg='';tick();render();if(!$('dlg').open)$('dlg').showModal()};
 const shut=()=>$('dlg').close();
-$('dlg').addEventListener('close',()=>{const o=open?.o;open=null;song++;if(cur){draw();$('room').querySelector(`[data-o="${o}"]`)?.focus({preventScroll:true})}});
+$('dlg').addEventListener('close',()=>{const o=open?.o;open=null;song++;stopToy();if(cur){draw();$('room').querySelector(`[data-o="${o}"]`)?.focus({preventScroll:true})}});
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))shut()});
 $('body').addEventListener('keydown',e=>{if(e.target.id==='ci'&&e.key==='Enter')load()});$('close').onclick=shut;$('hint').onclick=()=>show('hint');$('back').onclick=()=>{save();map()};
+const turn=()=>{S.side=S.side?0:1;tick();save();draw();const r=$('room');r.classList.remove('l','r');void r.getBoundingClientRect();r.classList.add(S.side?'l':'r')};$('turn').onclick=turn;
+let sx=null;$('room').addEventListener('pointerdown',e=>sx=[e.clientX,e.clientY]);$('room').addEventListener('pointerup',e=>{if(sx&&Math.abs(e.clientX-sx[0])>60&&Math.abs(e.clientY-sx[1])<50){turn();skip=Date.now()}sx=null});let skip=0;
 $('snd').onclick=()=>{G.snd=G.snd?0:1;save();$('snd').textContent=G.snd?'Sound on':'Sound off';tick()};
 $('bag').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)show({o:'paper',j:+b.dataset.p})});
 const nextHouse=()=>{G.house=newHouse(G.house.n+1);save();map()};
 $('foot').addEventListener('click',e=>{if(e.target.id==='next')nextHouse();if(e.target.id==='sv')show('save')});
 const tapper=(el,attr,fn)=>{el.addEventListener('click',e=>{const g=e.target.closest(`[data-${attr}]`);if(g)fn(g.dataset[attr])});el.addEventListener('keydown',e=>{const g=e.target.closest(`[data-${attr}]`);if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();fn(g.dataset[attr])}})};
-tapper($('room'),'o',show);
+tapper($('room'),'o',o=>{if(Date.now()-skip>350)show(o)});
 tapper($('house'),'r',r=>{if(r==='attic'&&doneN()<8&&!G.house.rooms.attic?.done){bad();foot('The attic opens once you have escaped the other eight.');return}tick();enter(r);if(S.open[door()])show('l'+door())});
 const solved=i=>{const l=L.locks[i],a=S.in[i];return(l.t==='word'?a.map((v,x)=>l.wheels[x][v]):a).join()===l.ans.join()};
 const done=i=>{const l=L.locks[i],a=S.in[i];return l.t==='pipes'?a.every((m,x)=>pipeOK(a,x,m)):l.t==='lights'?a.every(x=>x):l.t==='slider'?a.every((x,k)=>x===k):l.t==='queens'?(q=>q.length===l.N&&!attack(q,l.N).length)(a.map((v,k)=>v?k:-1).filter(k=>k>=0)):l.t==='rings'?a.every(x=>!x):l.t==='jugs'?a.includes(l.goal):solved(i)};
 let song=0;const playSong=l=>{const me=++song;l.ans.forEach((n,x)=>setTimeout(()=>{if(song!==me||!open)return;tone(BQ[n],.4,0,.09);const b=$('k'+n);b?.classList.add('lit');setTimeout(()=>b?.classList.remove('lit'),330)},350+x*560))};
-const unlock=i=>{S.open[i]=1;msg='open';good();if(i===door()){const x=G.house.rooms[cur];if(!x.done){if(G.house.n===1)x.story=doneN();x.done=1;G.total++}$('say').textContent='The door is open.'}else $('say').textContent=`${lname(i)}: open. You have the ${gives(i).n}.`};
-$('body').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.id;if(id==='load')return load();if(id==='copy'){const done=t=>{$('cm').textContent=t};const c=$('code');(navigator.clipboard?.writeText(c.textContent)||Promise.reject()).then(()=>{done('Copied.');tick()}).catch(()=>{getSelection().selectAllChildren(c);done('Press and hold the code to copy it.')});return}const i=open.i,l=L.locks[i],a=S.in[i];let m;
+const unlock=i=>{S.open[i]=1;msg='open';good();if(i===door()){const x=G.house.rooms[cur];if(!x.done){if(G.house.n<4)x.story=(G.house.n-1)*9+doneN();x.done=1;G.total++}$('say').textContent='The door is open.'}else $('say').textContent=`${lname(i)}: open. You have the ${gives(i).n}.`};
+$('body').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.id;if(b.closest('#toy'))return;if(id==='load')return load();if(id==='copy'){const done=t=>{$('cm').textContent=t};const c=$('code');(navigator.clipboard?.writeText(c.textContent)||Promise.reject()).then(()=>{done('Copied.');tick()}).catch(()=>{getSelection().selectAllChildren(c);done('Press and hold the code to copy it.')});return}const i=open.i,l=L.locks[i],a=S.in[i];let m;
  if(id==='ok')return shut();if(id==='home'){shut();return map()}if(id==='next'){shut();return nextHouse()}
  if(id==='anew'||id==='swap'){if(id==='swap'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to replace this room';return}const r=cur;shut();return enter(r,true)}
  if(id==='try'){if(solved(i))unlock(i);else{msg=l.t==='clock'?'The chain clicks. Nothing happens.':'It does not budge.';bad();render();$('body').querySelector('.shake')?.classList.add('no');return}}
@@ -170,7 +175,7 @@ $('body').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   else{const n=l.t==='word'?6:10;a[x]=(a[x]+(m[1]==='u'?1:n-1))%n}tick()}
  save();render();if(/^q\d$/.test(id))($('body').querySelector('.next')||$(id))?.scrollIntoView({block:'nearest'})});
 setInterval(()=>{if(cur&&!S.open[door()]&&!document.hidden){S.t++;if(S.t%5===0)save()}},1000);
-/* rooms changed completely in version 2: keep finished rooms, restart half-played ones */
-const upgrade=()=>{if(G.v===2)return;for(const x of Object.values(G.house.rooms))delete x.st;G.v=2};
+/* rooms changed in version 3: keep finished rooms, restart half-played ones */
+const upgrade=()=>{if(G.v===3)return;for(const x of Object.values(G.house.rooms))delete x.st;G.v=3};
 const start=d=>{let s=d&&d.house?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(s&&s.house)G=s;upgrade();save();map()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>G);hot?.ready?hot.ready(start):start(hot?.data);
