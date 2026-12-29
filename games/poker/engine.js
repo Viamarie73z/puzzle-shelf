@@ -1,4 +1,4 @@
-/* The rules of both games. The same file runs in the browser (dealer and bots) and online (rooms), so everyone plays by one set of rules.
+/* The rules of both games. Nothing in here knows about the page, so the rules can be tested on their own.
    Cards are 0 to 51: rank is c>>2 (0 is a two, 12 an ace), suit is c&3 (clubs, diamonds, hearts, spades). */
 (function(root){
 const rint=n=>{const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{root.crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n};
