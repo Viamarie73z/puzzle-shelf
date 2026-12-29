@@ -37,7 +37,7 @@ const lobby=()=>{leaveView();head('The back room');const low=total()<100,t=G.tab
 /* earning. Pay only ever tops you up to CAP, in steps of the lowest bet */
 const pay=(n)=>{const got=Math.max(0,Math.min(n,Math.floor((CAP-total())/50)*50));if(got>0){G.chips+=got;save();note()}return got>0?got:0};
 let note=()=>{};const WN={fit:'Tight fit',swap:'Suit swap',cook:'Dinner shift',clean:'House clean'};
-const work=k=>{leaveView();V='work';head(WN[k],lobby);main.innerHTML='<div class="pad"><p class="note" id="nt" style="text-align:center"></p><div id="bx"></div></div>';note=()=>{const e=$('nt');if(e)e.textContent=total()>=CAP?`Just for fun: you’re at ${fmt(total())}. Paying starts below ${fmt(CAP)}.`:`Paying until you reach ${fmt(CAP)}. You’re at ${fmt(total())}.`};note();const S=G.W;S.save=save;close=W[k]($('bx'),pay,S);scrollTo(0,0)};
+const work=k=>{leaveView();V='work';head(WN[k],lobby);main.innerHTML='<div class="pad"><p class="note" id="nt" style="text-align:center"></p><div id="bx"></div></div>';note=()=>{const e=$('nt');if(e)e.textContent=total()>=CAP?`Just for fun. Pays again under ${fmt(CAP)}.`:`You have ${fmt(total())}. Pays up to ${fmt(CAP)}.`};note();const S=G.W;S.save=save;close=W[k]($('bx'),pay,S);scrollTo(0,0)};
 
 /* choosing a table */
 let O=null;const setup=(kind,mode)=>{O={kind,mode,unit:O?.unit&&G.chips>=O.unit*4?O.unit:50,bb:0,n:4};if(G.chips<200)return show('Not enough chips',`<p>The smallest table takes 200 chips. You have ${fmt(G.chips)}.</p><p>A game or a chore will get you back in.</p><div class="row"><button class="main" data-d="no">Show me the jobs</button></div>`);pickT()};
