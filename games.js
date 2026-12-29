@@ -26,5 +26,10 @@ const GAMES=[
  text:'Texas hold’em and Ultimate Texas hold’em with play chips. Take on the dealer or sit with bots. Out of chips? Cook, clean or puzzle your way back in.',
  facts:['Dealer or bots','Two kinds of hold’em','Four ways to earn chips'],key:'back-room-v1',
  files:['games/poker/index.html','games/poker/engine.js','games/poker/work.js','games/poker/chores.js','games/poker/app.js'],fonts:['https://fonts.googleapis.com/css2?family=Limelight&family=Hanken+Grotesk:wght@500;600;700;800&display=swap'],
- progress:s=>s.hands?`${(s.chips||0).toLocaleString()} chips, ${s.hands} hand${s.hands===1?'':'s'} played`:''}
+ progress:s=>s.hands?`${(s.chips||0).toLocaleString()} chips, ${s.hands} hand${s.hands===1?'':'s'} played`:''},
+{id:'belt-rush',name:'Belt rush',src:'games/kitchen/index.html',cover:'covers/belt.jpg',alt:'A sushi roll, a burger and a cake riding two conveyor belts past order slips',
+ text:'A kitchen that never stops speeding up. Read the slip, grab the food, then roll it, grill it or bake it before the belt runs out. Five restaurants, each busier than the last.',
+ facts:['Endless','5 restaurants','Relaxed or rush'],key:'belt-rush-v1',
+ files:['games/kitchen/index.html','games/kitchen/menu.js','games/kitchen/rules.js','games/kitchen/art.js','games/kitchen/app.js'],fonts:['https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Outfit:wght@500;600;700;800&display=swap'],
+ progress:s=>{const b=Object.values(s.best||{}).reduce((a,x)=>Math.max(a,x.s),0);return b?`Best shift: ${b.toLocaleString()} points`:''}}
 ];

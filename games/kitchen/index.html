@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Belt rush</title>
+<meta name="description" content="A kitchen that never stops speeding up. Read the slip, grab the food, roll it, grill it or bake it, and serve before the belt runs out.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Outfit:wght@500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--a:#0f4c5c;--b:#e36414;--c:#fff1dc;--d:#0a3642;--ink:#2a1a1f}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--a);color:var(--ink);font:600 16px/1.4 Outfit,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:"Bagel Fat One","Arial Black",sans-serif;font-weight:400;line-height:1.08;margin:0}
+button{font:700 16px/1.2 Outfit,system-ui,sans-serif;color:var(--ink);background:#fff;border:0;border-radius:14px;min-height:46px;padding:10px 14px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #ffe14d;outline-offset:2px}[hidden]{display:none!important}svg{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#menu{max-width:680px;margin:auto;padding:20px 16px 34px;color:#fff}.badge #menu{padding-bottom:84px}
+#menu h1{font-size:clamp(46px,14vw,74px);color:#ffe14d}#menu>p{margin:6px 0 14px;font-size:18px;max-width:40ch}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.seg button{background:#ffffff24;color:#fff;text-align:left}.seg small{display:block;font-weight:600;font-size:14px;opacity:.9}.seg [aria-pressed=true]{background:#ffe14d;color:var(--ink)}
+.pl{display:grid;gap:10px}.pl button{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;padding:14px 16px 12px;border-radius:18px;color:#fff;border:3px solid #ffffff2e}.pl b{font:400 24px/1.1 "Bagel Fat One",sans-serif}.pl span{font-size:15px;font-weight:600;grid-column:1}.pl i{font-style:normal;font-weight:800;font-size:15px;grid-column:2;grid-row:1;align-self:center}.pl div{grid-column:1/-1;display:flex;gap:3px;margin-top:6px}.pl svg{width:34px;height:34px}
+#play{height:100dvh;min-height:540px;max-height:900px;max-width:680px;margin:auto;display:flex;flex-direction:column;background:var(--a);overflow:hidden;position:relative}
+#hd{display:flex;align-items:center;gap:10px;padding:6px 10px;background:var(--d);color:#fff}#hd button{background:#ffffff24;color:#fff;min-height:44px;padding:8px 12px}#sc{font:400 25px/1 "Bagel Fat One",sans-serif;flex:1}#sc small{display:block;font:700 14px/1.2 Outfit,sans-serif;opacity:.9}#st{display:flex;gap:4px}#st i{width:20px;height:20px;border-radius:50%;background:#ffffff2e;display:grid;place-items:center;font:800 15px/1 Outfit,sans-serif;color:#fff}#st i.x{background:#e4312b}
+#belt{flex:1;position:relative;overflow:hidden;min-height:270px;background:linear-gradient(#ffffff17 0 2px,#0000 2px) 0 0/100% 30px,repeating-linear-gradient(90deg,#ffffff17 0 2px,#0000 2px 60px),var(--a)}
+.run{position:absolute;left:0;right:0;height:46px;background:#3a3338;border:solid #211b1f;border-width:4px 0;overflow:hidden}.run i{position:absolute;inset:0 -48px 0 -48px;background:repeating-linear-gradient(90deg,#544b52 0 4px,#0000 4px 24px)}.turn{position:absolute;right:0;width:46px;background:#3a3338;border:solid #211b1f;border-width:0 0 0 4px}
+.or{position:absolute;left:0;top:0;width:var(--w);height:var(--h);padding:0;background:none;border-radius:12px;min-height:0;will-change:transform;display:block}
+.sl{position:absolute;left:3px;right:3px;top:0;bottom:calc(var(--h)*.40);background:var(--c);border-radius:3px 3px 0 0;box-shadow:0 2px 0 #0003;padding:4px 4px 0;text-align:center;overflow:hidden}.sl b{display:block;font-size:13px;line-height:1.05;height:27px;display:grid;place-items:center}.sl div{display:flex;flex-wrap:wrap;justify-content:center;gap:1px}.sl svg{width:24px;height:24px}.sl svg.ok{opacity:.2}.sl em{display:block;font-style:normal;font-size:12px;font-weight:800;color:#c4261d;line-height:1.1}
+.dish{position:absolute;left:50%;bottom:0;width:calc(var(--h)*.56);margin-left:calc(var(--h)*-.28);aspect-ratio:1.18}.dish::before{content:"";position:absolute;left:0;right:0;bottom:2px;height:56%;border-radius:50%;background:#fff;border:2px solid var(--ink);box-shadow:inset 0 -4px 0 #d9dfe6}.dish svg{position:absolute;left:14%;width:72%;bottom:14%}
+.go{position:absolute;left:4px;right:4px;bottom:1px;min-height:27px;border-radius:14px;background:var(--b);color:#fff;font:800 15px/27px Outfit,sans-serif;text-align:center;border:2px solid var(--ink);overflow:hidden}.go u{position:absolute;left:0;top:0;bottom:0;background:#ffffff59;width:0}.go s{position:absolute;top:0;bottom:0;background:#2fb457;border:solid #0006;border-width:0 2px}.go span{position:relative;text-shadow:0 1px 0 #0009}
+.or.se .sl{outline:4px solid #ffe14d;outline-offset:-1px}.or.done .go{background:#1f9d4d}.or.done .dish{animation:bob .5s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-4px)}}.or.late .sl{background:#ffc9bf}.or.bad{animation:sh .3s}@keyframes sh{25%{margin-left:-7px}60%{margin-left:7px}}.or.in .sl,.or.in .dish{animation:pop .35s cubic-bezier(.3,1.4,.5,1)}@keyframes pop{from{transform:translateX(-120px)}}.sl small{position:absolute;left:0;right:0;bottom:7px;display:flex;justify-content:center;gap:3px}.sl q{quotes:none;font-size:12px;font-weight:800;line-height:1;background:#0000000f;border-radius:5px;padding:3px 5px}.sl q.ok{opacity:.35;text-decoration:line-through}
+.fx{position:absolute;pointer-events:none;font:400 24px/1 "Bagel Fat One",sans-serif;color:#ffe14d;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;animation:up .9s ease-out forwards;white-space:nowrap;z-index:5}.fx.no{color:#ff8a7a}@keyframes up{to{transform:translate(-50%,-52px);opacity:0}from{transform:translate(-50%,0)}}
+#ms{height:30px;line-height:30px;text-align:center;font-weight:800;background:var(--d);color:#fff;white-space:nowrap;overflow:hidden}
+#pan{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:7px 7px 9px;background:var(--c)}.badge #pan{padding-bottom:52px}
+#pan button{min-height:62px;padding:3px 1px;border-radius:11px;border:2px solid #0000001f;box-shadow:0 3px 0 #0000002b;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:700;line-height:1.05}#pan svg{width:38px;height:38px}#pan button:active{transform:translateY(2px);box-shadow:0 1px 0 #0000002b}#pan .no{animation:sh .3s;background:#ffc9bf}
+dialog{width:min(440px,calc(100% - 24px));max-height:92%;overflow:auto;border:0;border-radius:22px;background:var(--c);color:var(--ink);padding:22px}dialog::backdrop{background:#000a}dialog h2{font-size:32px;margin-bottom:6px}dialog p{margin:8px 0}dialog ul{padding-left:20px;margin:8px 0}dialog li{margin:6px 0}.big{font:400 52px/1 "Bagel Fat One",sans-serif;color:var(--b)}.tb{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin:10px 0}.tb b{text-align:right}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.row button{flex:1 1 130px;border:2px solid #0002}.row .main{background:var(--b);color:#fff;border-color:var(--b)}
+@media (min-width:600px){#pan svg{width:44px;height:44px}#pan button{font-size:14px}.sl b{font-size:15px}.sl svg{width:25px;height:25px}}
+@media (max-height:640px){#pan button{min-height:54px}#pan svg{width:32px;height:32px}}
+</style>
+<main id="menu"><h1>Belt rush</h1><p>Read the slip, grab the food, and serve it before the belt runs out. It only gets faster.</p><div class="seg" id="mode"></div><div class="pl" id="pl"></div></main>
+<main id="play" hidden><div id="hd"><button id="pz">Pause</button><div id="sc"></div><div id="st"></div></div><div id="belt"></div><div id="ms" aria-live="polite"></div><div id="pan"></div></main>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><div id="db"></div></dialog>
+<script>if(/\.netlify\.app$/.test(location.hostname))document.body.classList.add('badge')</script>
+<script src="menu.js"></script><script src="rules.js"></script><script src="art.js"></script><script src="app.js"></script>
+</body>
+</html>
