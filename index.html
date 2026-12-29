@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The puzzle shelf</title>
+<meta name="description" content="Escape rooms and puzzle games to play in your browser.">
+<meta property="og:title" content="The puzzle shelf">
+<meta property="og:description" content="Escape rooms and puzzle games to play in your browser.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Young+Serif&display=swap">
+<style>
+:root{color-scheme:light;--wall:#f2a33c;--ink:#2c1320;--plum:#4a1d3a;--wood:#8c4526;--woodd:#64301a;--paper:#fff6e6;--teal:#12666b}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+a{color:inherit}:focus-visible{outline:4px solid var(--teal);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#site{min-height:100%;display:flex;flex-direction:column}
+.in{width:100%;max-width:1080px;margin:auto;padding-inline:max(20px,4vw)}
+#hd{padding-block:clamp(28px,6vw,64px) clamp(20px,3vw,36px)}
+#hd h1{font-size:clamp(40px,9vw,76px)}#hd p{margin:12px 0 0;max-width:34ch;font-size:19px}
+</style>
+<div id="site">
+<header id="hd"><div class="in"><h1>The puzzle shelf</h1><p>Escape rooms and puzzle games to play right here.</p></div></header>
+<style>
+#shelf{flex:1;padding-bottom:0}
+.game{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:0 clamp(20px,4vw,52px);align-items:end}
+.box{display:block;position:relative;border:0;padding:0;background:none;cursor:pointer;width:100%;transition:transform .2s;margin-bottom:-2px}
+.box img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:5px 5px 2px 2px;border:7px solid var(--paper);background:var(--plum);box-shadow:12px 0 0 -1px #00000038}
+.box:hover{transform:translateY(-8px)}
+.what{padding:0 0 26px}.what h2{font-size:clamp(28px,4.4vw,42px)}.what p{margin:12px 0;max-width:46ch}
+.facts{display:flex;flex-wrap:wrap;gap:4px 18px;padding:0;margin:0 0 18px;list-style:none;font-weight:600;font-size:15px}
+.go{display:inline-flex;align-items:center;min-height:50px;padding:12px 26px;border-radius:10px;background:var(--plum);color:var(--paper);font-weight:700;text-decoration:none}.go:hover{background:var(--teal)}
+.at{display:inline-block;margin:0 0 0 14px;font-weight:600;font-size:15px}
+.plank{height:26px;background:linear-gradient(var(--wood) 0 62%,var(--woodd) 62%);margin-bottom:clamp(34px,6vw,64px);box-shadow:0 10px 0 #00000014}
+.next{padding:0 0 26px;font:400 clamp(22px,3.4vw,30px)/1.2 "Young Serif",Georgia,serif}.next small{display:block;font:400 17px/1.5 Figtree,sans-serif;margin-top:8px}
+@media(max-width:620px){.game{grid-template-columns:1fr;gap:18px}.what{order:-1;padding:0}.box{width:min(76%,300px);margin-inline:auto}.at{display:block;margin:10px 0 0}}
+#ft{background:var(--plum);color:var(--paper);padding:26px 0 34px;font-size:15px}#ft p{margin:0;max-width:62ch}
+</style>
+<main id="shelf"></main>
+<footer id="ft"><div class="in"><p>Your progress stays in the browser you play in. The house of locked rooms also gives you a save code, so you can carry it to another device.</p></div></footer>
+</div>
+<style>
+#play{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--ink);z-index:5}
+#bar{display:flex;align-items:center;gap:14px;padding:6px 12px;background:var(--plum);color:var(--paper)}
+#bar a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:9px;background:#ffffff22;font-weight:700;text-decoration:none;font-size:16px;flex:none}
+#bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:15px}
+#frame{flex:1;min-height:0}#frame iframe{display:block;width:100%;height:100%;border:0}
+</style>
+<div id="play" hidden><div id="bar"><a href="#shelf" id="home">All games</a><span id="nm"></span></div><div id="frame"></div></div>
+<script src="games.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);let now=null;
+const where=g=>{try{const s=JSON.parse(localStorage.getItem(g.key));return s?g.progress(s):''}catch(e){return''}};
+const shelf=()=>{$('shelf').innerHTML=GAMES.map(g=>{const p=where(g);return`<section><div class="in game"><a class="box" href="#${g.id}" tabindex="-1" aria-hidden="true"><img src="${g.cover}" alt="${g.alt}" width="900" height="1125"></a><div class="what"><h2>${g.name}</h2><p>${g.text}</p><ul class="facts">${g.facts.map(f=>`<li>${f}</li>`).join('')}</ul><a class="go" href="#${g.id}">${p&&p!=='Escaped'?'Keep playing':'Play'}</a>${p?`<span class="at">${p}</span>`:''}</div></div><div class="plank"></div></section>`}).join('')+`<section><div class="in"><p class="next">This space is for the next one.<small>New games go on the shelf as they are finished.</small></p></div><div class="plank" style="margin:0"></div></section>`};
+const go=()=>{const g=GAMES.find(g=>'#'+g.id===location.hash);
+ if(!g){const was=now;now=null;$('frame').textContent='';$('play').hidden=true;$('site').inert=false;document.title='The puzzle shelf';shelf();if(was)document.querySelector(`.go[href="#${was}"]`)?.focus();return}
+ if(now===g.id)return;now=g.id;$('nm').textContent=g.name;document.title=g.name;const f=document.createElement('iframe');f.src=g.src;f.title=g.name;f.allow='clipboard-write; autoplay';$('frame').replaceChildren(f);$('play').hidden=false;$('site').inert=true;f.focus()};
+/* links are handled here too, in case the page is shown somewhere that ignores hash changes */
+addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();const h=a.getAttribute('href');if(location.hash!==h)location.hash=h;setTimeout(go)});
+addEventListener('hashchange',go);go();
+}
+</script>
+</body>
+</html>

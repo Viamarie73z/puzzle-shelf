@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The house of locked rooms</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Young+Serif&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#231a35;--ink:#fbf1e6;--soft:#d5cbd6;--coral:#ff8f70;--brass:#e8bd5c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;transition:background .3s}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+button{font:600 16px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);background:#ffffff26;border:0;border-radius:10px;min-height:44px;padding:10px 16px;cursor:pointer;touch-action:manipulation}
+button.main{background:var(--coral);color:#33130c}button:active{transform:translateY(1px)}button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.view{height:100%;min-height:540px;display:flex;flex-direction:column;max-width:580px;margin:auto}
+header{display:flex;align-items:center;gap:8px;padding:10px 16px}header h1{font-size:23px;flex:1}header button{padding:8px 13px}
+.view>svg{flex:1;min-height:0;display:block;width:100%}
+[data-o],[data-r]{cursor:pointer;outline:none}[data-o]:focus-visible .hit,[data-r]:focus-visible .hit{stroke:var(--brass);stroke-width:4}
+.hit{fill:transparent}
+.say{margin:0;padding:6px 16px 4px;min-height:36px;text-align:center;color:var(--soft)}
+#bag{display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px 12px;justify-content:center;min-height:60px;align-items:center;font-size:14px;color:var(--soft)}
+#bag>*{display:flex;align-items:center;gap:7px;background:#ffffff26;color:var(--ink);border-radius:10px;padding:6px 11px;font-weight:600;font-size:14px;min-height:44px}
+#bag button{background:#f6e7cf;color:#33251c}#bag svg{width:24px;height:24px}
+#foot{padding:4px 16px 16px;text-align:center}#foot p{margin:0 0 4px}
+</style>
+<main id="map" class="view"><header><h1>The house of locked rooms</h1><button id="snd">Sound on</button></header>
+<svg id="house" viewBox="0 0 400 520" role="group" aria-label="Map of the house"></svg><div id="foot" aria-live="polite"></div></main>
+<main id="play" class="view" hidden><header><button id="back">Map</button><h1 id="rn"></h1><button id="hint">Hints</button></header>
+<svg id="room" viewBox="0 0 400 580" role="group" aria-label="The room"></svg><p id="say" class="say" aria-live="polite"></p><div id="bag" aria-label="Things you are carrying"></div></main>
+
+<style>
+dialog{width:min(520px,100%);max-width:none;max-height:94%;margin:auto auto 0;border:0;border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink);padding:18px 18px 22px;overflow:auto}
+@media(min-width:600px){dialog{margin:auto;border-radius:20px}}
+dialog::backdrop{background:#0d0814a6}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:10px}.top h2{flex:1;font-size:25px}
+dialog p{margin:10px 0}.pic{display:block;width:100%;max-height:42vh;border-radius:10px}
+.paper{background:#f6e7cf;color:#33251c;border-radius:6px;padding:16px 18px;font:17px/1.5 "Young Serif",Georgia,serif}
+.paper p{margin:0 0 9px}.paper p:last-child{margin:0}.paper small{display:block;font:600 14px Figtree,sans-serif;color:#8a5a44;margin-bottom:8px}.book{min-height:270px}
+.torn{clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),92% 100%,81% calc(100% - 9px),70% 100%,58% calc(100% - 7px),46% 100%,33% calc(100% - 9px),21% 100%,10% calc(100% - 6px),0 100%);padding-bottom:26px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:12px}
+.wheels{display:flex;gap:7px;justify-content:center;margin:14px 0}.wheels>div{display:grid;gap:5px;flex:0 1 58px}
+.wheels b{font:400 33px/56px "Young Serif",Georgia,serif;text-align:center;background:var(--brass);color:#33230a;border-radius:8px}.wheels button{padding:0;font-size:20px}
+.slots{display:flex;gap:8px;justify-content:center;margin:14px 0}.slots span{width:44px;height:44px;border-radius:9px;background:#0004;border:2px solid var(--brass);display:grid;place-items:center;font-size:24px}
+.pad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center}.pad button{font-size:26px;height:56px;padding:0}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,110px));gap:8px;justify-content:center}.cols button{color:#33251c;height:52px;padding:4px}
+.sw{display:grid;gap:8px;justify-content:center;margin:14px 0}.sw button{padding:0;height:58px;background:#0005;color:var(--soft);font-size:15px}.sw button[aria-pressed=true]{background:#ffd25e;color:#33251c}
+.set{display:grid;grid-template-columns:1fr 52px 52px;gap:8px;align-items:center;margin-top:8px}
+.rack{display:flex;gap:4px;background:#8c4c35;border-bottom:12px solid #64321f;border-radius:10px 10px 4px 4px;padding:10px 6px 0;margin:12px 0}
+.rack button{flex:1;background:none;padding:4px 0;font-size:13px;display:grid;justify-items:center;gap:4px;align-content:end;color:#fff}.rack svg{width:100%;max-width:60px;height:92px}.rack .on{background:#ffffff2e;transform:translateY(-6px)}
+.gr{display:grid;grid-template-columns:repeat(4,56px);justify-content:center;margin:auto}.gr button{height:56px;padding:0;border-radius:0;background:none;color:#8a4a2f;border:1px solid #33251c;font:400 25px "Young Serif",serif;display:grid;place-items:center}.gr button:disabled{color:#33251c}
+.gr i{font-style:normal;width:42px;height:42px;border-radius:50%;border:2.5px solid #33251c;display:grid;place-items:center}.gr .r{border-right-width:4px}.gr .b{border-bottom-width:4px}
+.soft{color:var(--soft)}.code{font:700 25px/1.45 ui-monospace,Menlo,Consolas,monospace;text-align:center;background:var(--brass);color:#33230a;border-radius:10px;padding:14px 10px;user-select:all;-webkit-user-select:all}.keep{user-select:all;-webkit-user-select:all;white-space:normal}
+#ci{width:100%;font:600 18px ui-monospace,Menlo,Consolas,monospace;padding:12px;border-radius:10px;border:2px solid #ffffff55;background:#0004;color:var(--ink);text-transform:uppercase}#ci::placeholder{text-transform:none;font:400 16px Figtree,sans-serif;color:var(--soft)}
+.cells{display:grid;gap:6px;justify-content:center;margin:10px 0}.cells button{padding:3px;aspect-ratio:1;min-height:0;display:grid;place-items:center;position:relative}.cells svg{width:100%;height:100%;display:block}.cells small,.jugs small{font-size:13px;font-weight:600}.cells button[aria-pressed=true]{background:#ffffff59}
+.tight{gap:2px}.tight button{border-radius:2px;padding:0}.pict button{aspect-ratio:1.3}.pict small{position:absolute;left:4px;top:3px;background:#33251ccc;border-radius:5px;padding:0 6px}.gap{background:#0004}
+.soil{gap:3px;background:#5b3a28;padding:8px;border-radius:8px;width:fit-content;max-width:100%;margin-inline:auto;grid-template-columns:repeat(4,minmax(0,66px))}.soil button{background:#7a5038;width:min(66px,18vw)}.soil .fix{background:#4a2d1e}.soil .r{margin-right:7px}.soil .b{margin-bottom:7px}
+.flow{display:flex;justify-content:space-between;width:min(278px,100%);margin:auto;font-size:14px;font-weight:600;color:#9ad4f5}.lit{filter:brightness(1.6);transform:scale(1.12)}
+.nono{display:grid;grid-template-columns:52px repeat(5,minmax(0,52px));gap:3px;justify-content:center;margin:8px 0}.nono span{display:grid;place-content:end center;font-weight:700;line-height:1.15;padding-bottom:4px;text-align:center}.nono .rw{place-content:center end;padding:0 8px 0 0;white-space:nowrap}.nono button{aspect-ratio:1;padding:0;border-radius:4px;background:#e6f0ee}.nono button[aria-pressed=true]{background:#e5744f}
+.jugs{display:flex;gap:8px;justify-content:center;align-items:end}.jugs button{display:grid;justify-items:center;padding:6px;flex:0 1 104px}.jugs svg{width:100%;height:170px}.jugs b{font-size:22px}.jugs .on{background:#ffffff59}
+.keys{display:flex;gap:3px;justify-content:center}.keys button{flex:0 1 50px;height:150px;padding:0 0 12px;background:#fffdf5;color:#33251c;border-radius:0 0 8px 8px;display:flex;align-items:end;justify-content:center;font-size:18px}
+.read{text-align:center;font-size:18px}.read b{font:400 44px/1 "Young Serif",Georgia,serif;color:var(--brass)}
+.table{position:relative;width:min(300px,100%);aspect-ratio:1;margin:8px auto;border-radius:50%;background:radial-gradient(circle,#fbf4ea 0 34%,#a4633b 34.5%)}.table button{position:absolute;transform:translate(-50%,-50%);padding:6px 8px;background:#fffaf0;color:#33251c;font-size:15px}.table .host{background:var(--brass)}.table .on{outline:4px solid var(--coral)}.table i{position:absolute;inset:0;display:grid;place-items:center;color:#8a5a44;font-style:normal;font-size:14px;pointer-events:none}
+.seen{background-image:radial-gradient(circle,#ff7a5c 0 14%,#0000 17%)}.bad{background-color:#e5483a!important}.hi{outline:4px solid #ffd25e;outline-offset:-3px;z-index:1;box-shadow:0 0 0 3px #33251c inset}.next{background:#ffffff1f;border-radius:10px;padding:10px 12px}
+.no{animation:no .3s}@keyframes no{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.msg{min-height:24px;text-align:center;color:var(--brass);font-weight:600}
+.h{border-top:1px solid #ffffff30;padding:12px 0}.h h3{margin:0 0 4px;font-size:17px}.h ol{margin:6px 0 10px;padding-left:22px}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><div class="top"><h2 id="dt"></h2><button id="close">Close</button></div><div id="body"></div></dialog>
+<script src="gen.js"></script><script src="draw.js"></script><script src="hints.js"></script><script src="app.js"></script>
+</body>
+</html>
