@@ -1,0 +1,6 @@
+{
+  "name": "puzzle-shelf",
+  "private": true,
+  "description": "Only the online poker rooms need a package. Every other page is plain files.",
+  "dependencies": { "@netlify/blobs": "^10.7.8" }
+}
