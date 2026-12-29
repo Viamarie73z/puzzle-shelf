@@ -11,5 +11,10 @@ const GAMES=[
  text:'One criminal is hiding in a long list of names. Every clue is about letters, last names or family ties. Cross out everyone who doesn’t fit until one is left.',
  facts:['Endless','20 to 100 suspects','Case codes to share'],key:'last-suspect-v1',
  files:['games/suspect/index.html','games/suspect/cases.js','games/suspect/app.js'],fonts:['https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap'],
- progress:s=>{const n=Object.values(s.won).reduce((a,b)=>a+b,0),o=s.cur&&!s.cur.done;return[n?`${n} case${n===1?'':'s'} solved`:'',o?'1 open':''].filter(Boolean).join(', ')}}
+ progress:s=>{const n=Object.values(s.won).reduce((a,b)=>a+b,0),o=s.cur&&!s.cur.done;return[n?`${n} case${n===1?'':'s'} solved`:'',o?'1 open':''].filter(Boolean).join(', ')}},
+{id:'dig-deeper',name:'Dig deeper',src:'games/dig/index.html',cover:'covers/dig.jpg',alt:'A smiling yellow drill tunneling down past copper, silver and gold',
+ text:'Any right answer scores, but rare ones take you deepest. Practice without end, see the answers you missed, and study the best ones until they stick.',
+ facts:['Over 800 prompts','6,500 answers','Study mode'],key:'dig-deeper-v1',
+ files:['games/dig/index.html','games/dig/bank.js','games/dig/core.js','games/dig/app.js'],fonts:['https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&display=swap'],
+ progress:s=>s.n?`${s.n} prompt${s.n===1?'':'s'} answered`:''}
 ];
