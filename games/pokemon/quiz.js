@@ -1,6 +1,6 @@
 /* Question makers. ask(kind, id) builds a question; a question is {q, sub, o options, a right answers, why, name: the answer is a Pokémon}. */
 const rnd=a=>a[Math.floor(Math.random()*a.length)],mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const M=DEX.map((r,i)=>({i:i+1,n:r[0],t:r[2]?[r[1],r[2]]:[r[1]],g:r[3],from:r[4],col:r[5],cat:r[6],h:r[7],w:r[8],leg:r[9]&1,myth:r[9]&2,baby:r[9]&4,how:r[10].replace('*',''),alt:r[10].includes('*'),kids:[]}));
+const M=DEX.map((r,i)=>({i:i+1,n:r[0],t:r[2]?[r[1],r[2]]:[r[1]],g:r[3],from:r[4],col:r[5],cat:r[6],h:r[7],w:r[8],leg:r[9]&1,myth:r[9]&2,baby:r[9]&4,kids:[]}));
 const mon=i=>M[i-1];M.forEach(m=>{if(m.from)mon(m.from).kids.push(m.i)});
 M.forEach(m=>{let r=m,d=0;while(r.from){r=mon(r.from);d++}m.root=r.i;m.d=d;m.reg=regOf(m.i)});
 const leaves=m=>m.kids.length?m.kids.flatMap(k=>leaves(mon(k))):[m.d+1];M.forEach(m=>{const l=leaves(mon(m.root));m.len=new Set(l).size===1?l[0]:0});
@@ -11,22 +11,16 @@ let POOL=M;const setPool=g=>{POOL=M.filter(m=>g.includes(m.g))};
 const wrong=(n,ok,like,must=[])=>{const s=new Set(must),src=[POOL,M];for(const p of src){const a=p.filter(ok);for(const l of like?[mix(a.filter(like)),mix(a)]:[mix(a)])for(const m of l){if(s.size>=n)break;s.add(m.i)}}return[...s].slice(0,n)};
 const names=(ids)=>ids.map(i=>mon(i).n);
 const Q=(q,right,bad,why,x={})=>({q,o:mix([...right.slice(0,1),...bad]),a:right,why,...x});
-const HOW=m=>{const h=m.how,k=h[0],v=h.slice(1);return!k?'':k==='L'?`at level ${v}`:k==='I'?`with ${an(v)}`:k==='T'?'when it’s traded':k==='H'?`when it’s traded holding ${an(v)}`:`with high friendship${v==='d'?' during the day':v==='n'?' at night':''}`};
-const evo=m=>`${mon(m.from).n} evolves into ${m.n}${HOW(m)?' '+HOW(m):''}.`;
+const evo=m=>m.len===3?`The line goes ${line(m)}.`:`${mon(m.from).n} evolves into ${m.n}.`;
 const line=m=>{const r=mon(m.root),f=x=>x.kids.length?`${x.n} → ${x.kids.length>1?x.kids.map(k=>f(mon(k))).join(' or '):f(mon(x.kids[0]))}`:x.n;return f(r)};
 const inP=m=>POOL.includes(m),reg4=r=>mix(REG.map((_,i)=>i).filter(i=>i!==r)).slice(0,3).map(i=>REG[i].n);
 const KINDS={
 evolutions:{
- into:m=>{if(!m.kids.length)return;const k=m.kids.filter(i=>inP(mon(i)));if(!k.length)return;const c=mix(k),g=mon(c[0]).kids;return Q(m.kids.length>1?`What can ${m.n} evolve into?`:`What does ${m.n} evolve into next?`,[c[0],...m.kids.filter(i=>i!==c[0])],wrong(3,x=>!m.kids.includes(x.i)&&x!==m,x=>share(x,m)&&x.d,g.slice(0,1)),m.kids.length>1?`${m.n} can become ${list(names(m.kids))}.`:evo(mon(c[0])),{name:1})},
- from:m=>{if(!m.from)return;return Q(`What does ${m.n} evolve from?`,[m.from],wrong(3,x=>x.i!==m.from&&x!==m,x=>share(x,m)&&x.kids.length,m.kids.slice(0,1)),evo(m),{name:1})},
+ into:m=>{if(!m.kids.length)return;const k=m.kids.filter(i=>inP(mon(i)));if(!k.length)return;const c=mix(k),g=mon(c[0]).kids;return Q(m.kids.length>1?`Who can ${m.n} evolve into?`:`Who does ${m.n} evolve into?`,[c[0],...m.kids.filter(i=>i!==c[0])],wrong(3,x=>!m.kids.includes(x.i)&&x!==m,x=>share(x,m)&&x.d,g.slice(0,1)),m.kids.length>1?`${m.n} can become ${list(names(m.kids))}.`:evo(mon(c[0])),{name:1})},
+ from:m=>{if(!m.from)return;return Q(`Who does ${m.n} evolve from?`,[m.from],wrong(3,x=>x.i!==m.from&&x!==m,x=>share(x,m)&&x.kids.length,m.kids.slice(0,1)),evo(m),{name:1})},
  gap:m=>{if(!m.from||m.kids.length!==1)return;const a=mon(m.from),c=mon(m.kids[0]);return Q(`Who goes in the middle?`,[m.i],wrong(3,x=>x!==m&&x!==a&&x!==c,x=>share(x,m)&&x.d===m.d),`The line goes ${line(m)}.`,{name:1,sub:`${a.n} → ? → ${c.n}`})},
- level:m=>{if(m.how[0]!=='L')return;const v=+m.how.slice(1),s=new Set();while(s.size<3){const x=v+rnd([-14,-10,-8,-6,-4,4,6,8,10,14]);if(x>6&&x<65&&x!==v)s.add(x)}return{...Q(`At what level does ${mon(m.from).n} evolve into ${m.n}?`,['Level '+v],[...s].map(x=>'Level '+x),evo(m)),sort:1}},
- item:m=>{if(!/[IH]/.test(m.how[0]))return;const v=m.how.slice(1),p=mon(m.from),its=Object.keys(USES).filter(k=>k!==v&&!USES[k].includes(p.i)),st=its.filter(k=>/ Stone$/.test(k));return Q(m.how[0]==='H'?`What must ${p.n} hold while it’s traded to become ${m.n}?`:`Which item turns ${p.n} into ${m.n}?`,[v],mix(/ Stone$/.test(v)?st:its).slice(0,3),evo(m))},
- uses:m=>{if(m.how[0]!=='I')return;const v=m.how.slice(1),p=mon(m.from);if(USES[v].length<2)return;return Q(`Which of these can evolve with ${an(v)}?`,[p.i],wrong(3,x=>!USES[v].includes(x.i)&&x.root!==p.root,x=>x.kids.length&&share(x,p)),evo(m),{name:1})},
- how:m=>{const h=m.how[0];if(!h||m.alt)return;const O={L:'It reaches a certain level',I:'It uses an item',T:'It gets traded',F:'It has high friendship'},k=h==='H'?'T':h;return Q(`How does ${mon(m.from).n} become ${m.n}?`,[O[k]],Object.keys(O).filter(x=>x!==k).map(x=>O[x]),evo(m))},
  lone:m=>{if(m.kids.length||m.from||m.leg||m.myth)return;return Q('Which of these never evolves, and didn’t evolve from anything?',[m.i],wrong(3,x=>x.kids.length||x.from,x=>share(x,m)),`${m.n} stands alone. The others all belong to an evolution line.`,{name:1})},
- count:m=>{if(!m.len||m.leg||m.myth)return;return{...Q(`How many stages does ${m.n}’s evolution line have, counting ${m.n}?`,[['','Just one','Two','Three'][m.len]],['Just one','Two','Three'].filter((_,i)=>i!==m.len-1),m.len===1?`${m.n} doesn’t evolve.`:`The line goes ${line(m)}.`),sort:2}},
- first:m=>{if(m.d!==2)return;return Q(`Which one starts the line that ends in ${m.n}?`,[m.root],wrong(3,x=>x.i!==m.root&&x!==m,x=>share(x,m)&&!x.from&&x.kids.length,[m.from]),`The line goes ${line(m)}.`,{name:1})}},
+ first:m=>{if(m.d!==2)return;return Q(`Who starts the line that ends with ${m.n}?`,[m.root],wrong(3,x=>x.i!==m.root&&x!==m,x=>share(x,m)&&!x.from&&x.kids.length,[m.from]),`The line goes ${line(m)}.`,{name:1})}},
 regions:{
  where:m=>{if(m.reg<0)return;return Q(`Which region did ${m.n} first appear in?`,[REG[m.reg].n],reg4(m.reg),`${m.n} arrived with ${REG[m.reg].n} in ${REG[m.reg].games}.`)},
  pick:m=>{if(m.reg<0)return;return Q(`Which of these first appeared in ${REG[m.reg].n}?`,[m.i],wrong(3,x=>x.reg>=0&&x.reg!==m.reg,x=>share(x,m)),`${m.n} is from ${REG[m.reg].n}.`,{name:1,tell:x=>x.reg<0?'':REG[x.reg].n})},
@@ -54,23 +48,22 @@ types:{
 /* who's that: clues that each narrow it down. k is the clue's value, so two Pokémon with the same k can't be told apart by it */
 const ft=h=>{const i=Math.round(h*3.93701);return i<12?`${i} in`:`${Math.floor(i/12)} ft${i%12?` ${i%12} in`:''}`},lb=w=>{const p=w*.220462;return p<10?`${p.toFixed(1)} lb`:`${Math.round(p).toLocaleString()} lb`};
 const CLUE={
- col:m=>({k:m.col,s:`Its color is listed as ${m.col}.`}),
- tall:m=>{const f=m.h*.328;return f<2?{k:0,s:'It’s less than 2 feet tall.'}:f<4?{k:1,s:'It’s between 2 and 4 feet tall.'}:f<7?{k:2,s:'It’s between 4 and 7 feet tall.'}:{k:3,s:'It’s more than 7 feet tall.'}},
+ col:m=>({k:m.col,s:`It’s mostly ${m.col}.`,art:['c',m.col]}),
+ tall:m=>{const f=m.h*.328;return f<2?{k:0,s:'It’s less than 2 feet tall.',art:['h',0]}:f<4?{k:1,s:'It’s between 2 and 4 feet tall.',art:['h',1]}:f<7?{k:2,s:'It’s between 4 and 7 feet tall.',art:['h',2]}:{k:3,s:'It’s more than 7 feet tall.',art:['h',3]}},
  heavy:m=>{const p=m.w*.2205;return p<20?{k:0,s:'It weighs less than 20 pounds.'}:p<100?{k:1,s:'It weighs between 20 and 100 pounds.'}:p<250?{k:2,s:'It weighs between 100 and 250 pounds.'}:{k:3,s:'It weighs more than 250 pounds.'}},
  stage:m=>m.leg?{k:'l',s:'It’s legendary.'}:m.myth?{k:'m',s:'It’s mythical.'}:m.kids.length?m.from?{k:'mid',s:'It evolved once, and it can evolve again.'}:{k:'a',s:'It hasn’t evolved yet, but it can.'}:m.from?{k:'z'+m.d,s:m.d===2?'It’s the last of three stages.':'It’s fully evolved, from one earlier stage.'}:{k:'n',s:'It never evolves.'},
  gen:m=>({k:m.g,s:m.reg<0?`It arrived in generation ${m.g}.`:`It first appeared in ${REG[m.reg].n}.`}),
- type:m=>({k:[...m.t].sort().join(),s:m.t.length>1?`It’s ${tn(m.t)} type.`:`It’s ${TYPES[m.t[0]]} type, and only that.`}),
- how:m=>m.how?{k:m.how,s:`It appears ${HOW(m)}.`.replace('appears at level','evolves from its last stage at level').replace('appears when','evolves from its last stage when').replace('appears with','evolves from its last stage with')}:{k:'',s:''},
+ type:m=>({k:[...m.t].sort().join(),art:['t',m.t],s:m.t.length>1?`It’s ${tn(m.t)} type.`:`It’s ${TYPES[m.t[0]]} type, and only that.`}),
  cat:m=>({k:m.cat,s:`It’s known as the ${m.cat} Pokémon.`})};
 /* picking from six: order the clues so the list shrinks a little each time and only the last one settles it */
 const whoPick=m=>{for(let tries=0;tries<40;tries++){const o=[m.i,...wrong(5,x=>x!==m&&x.root!==m.root,x=>share(x,m)||x.col===m.col)],K=Object.keys(CLUE),cl=[];let left=o,use=K.filter(k=>CLUE[k](m).s);
- while(left.length>1){let b=null,bl=null,bs=-1;for(const k of mix(use)){if(k==='how'&&left.some(i=>mon(i).from&&!mon(i).how))continue;const v=CLUE[k](m).k,l=left.filter(i=>CLUE[k](mon(i)).k===v);if(l.length<left.length&&l.length>bs&&!(k==='cat'&&left.length>2)){bs=l.length;b=k;bl=l}}if(!b)break;use=use.filter(k=>k!==b);cl.push(CLUE[b](m).s);left=bl}
+ while(left.length>1){let b=null,bl=null,bs=-1;for(const k of mix(use)){const v=CLUE[k](m).k,l=left.filter(i=>CLUE[k](mon(i)).k===v);if(l.length<left.length&&l.length>bs&&!(k==='cat'&&left.length>2)){bs=l.length;b=k;bl=l}}if(!b)break;use=use.filter(k=>k!==b);cl.push(CLUE[b](m));left=bl}
  if(left.length===1&&cl.length>=3)return{o:mix(o),cl}}return null};
-const whoType=m=>{const a=mix(['col','tall','heavy']).slice(0,1),c=[...a,'type',...mix(['gen','stage']),'cat'].map(k=>CLUE[k](m).s);const w=m.n.replace(/[^\p{L}]/gu,'');c.push(`Its name starts with ${m.n[0]} and has ${w.length} letters.`);return{cl:c,o:null}};
+const whoType=m=>{const a=mix(['col','tall','heavy']).slice(0,1),c=[...a,'type',...mix(['gen','stage']),'cat'].map(k=>CLUE[k](m));const w=m.n.replace(/[^\p{L}]/gu,'');c.push({s:`Its name starts with ${m.n[0]} and has ${w.length} letters.`});return{cl:c,o:null}};
 const make=(kind,id,typing)=>{const m=mon(id);if(kind==='who'){const w=(typing?null:whoPick(m))||whoType(m);return{who:1,q:'Who’s that Pokémon?',...w,a:[id],name:1,why:`${m.n}, the ${m.cat} Pokémon, is ${tn(m.t)} type${m.reg<0?'':` and first appeared in ${REG[m.reg].n}`}. It’s ${ft(m.h)} tall and weighs ${lb(m.w)}.`}}
- const[t,k]=kind.split('.'),q=KINDS[t][k](m);if(!q||q.o.length<3||new Set(q.o).size<q.o.length)return null;if(typing&&q.name&&!q.pick&&t==='evolutions'&&!/uses|lone/.test(k))q.o=null;if(q.o&&q.sort===1)q.o.sort((a,b)=>+a.slice(6)-+b.slice(6));if(q.o&&q.sort===2)q.o=['Just one','Two','Three'];return q};
+ const[t,k]=kind.split('.'),q=KINDS[t][k](m);if(!q||q.o.length<3||new Set(q.o).size<q.o.length)return null;if(typing&&q.name&&!q.pick&&t==='evolutions'&&k!=='lone')q.o=null;return q};
 const nrm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/♀/g,' f').replace(/♂/g,' m').replace(/[^a-z0-9]/g,'');
 const dist=(a,b,x)=>{if(Math.abs(a.length-b.length)>x)return 9;let q=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const r=[i];for(let j=1;j<=b.length;j++)r[j]=Math.min(q[j]+1,r[j-1]+1,q[j-1]+(a[i-1]!==b[j-1]));q=r}return q[b.length]};
 /* the Pokémon somebody typed, forgiving small slips */
 const lookup=s=>{const a=nrm(s);if(!a)return null;let x=M.find(m=>nrm(m.n)===a||nrm(m.n).replace(/[fm]$/,'')===a&&/[♀♂]/.test(m.n));if(x)return x;let b=null,bd=9,tie=0;const max=a.length>7?2:a.length>4?1:0;for(const m of M){const d=dist(a,nrm(m.n),max);if(d<=max){if(d<bd){bd=d;b=m;tie=0}else if(d===bd)tie=1}}return b&&!tie?b:null};
-if(typeof module!=='undefined')module.exports={M,KINDS,make,setPool,lookup,mon,EFF,hit,REG,TYPES,USES};
+if(typeof module!=='undefined')module.exports={M,KINDS,make,setPool,lookup,mon,EFF,hit,REG,TYPES};
