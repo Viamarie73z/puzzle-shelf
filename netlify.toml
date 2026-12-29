@@ -2,3 +2,9 @@
 [build]
   publish = "."
   command = ""
+
+# Always check for a newer copy of the file that runs offline play.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
